@@ -1,9 +1,9 @@
 {
-  "id": "/?source=pwa",
+  "id": "/-/?source=pwa",
   "name": "داعم المواهب للقرآن الكريم",
   "short_name": "داعم المواهب",
   "description": "منصة للمشاركة في مسابقات تلاوة القرآن الكريم برعاية خادم القرآن عبد الرحمن مكي",
-  "start_url": "index.html",
+  "start_url": "/-/index.html",
   "display": "standalone",
   "background_color": "#090b0e",
   "theme_color": "#ffcc33",
@@ -75,5 +75,5 @@
     }
   ],
   "prefer_related_applications": false,
-  "scope": "/"
+  "scope": "/-/"
 }
