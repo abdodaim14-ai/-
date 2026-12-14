@@ -59,7 +59,7 @@
 <section class="card panel active" id="quranRequestsPanel">
 <h2 class="gold"><i class="bi bi-mic-fill"></i> طلبات التلاوات</h2>
 <p class="hint">راجع صورة القارئ واستمع للتسجيل داخل البطاقة، ثم حدّث مرحلة التنفيذ. كل تحديث يُحفظ في سجل زمني ويظهر لصاحب الطلب في صفحة التتبع مع إشعار داخل المنصة.</p>
-<div class="toolbar"><select id="requestStatusFilter" style="max-width:260px"><option value="all">كل الطلبات</option><option value="تم استلام الطلب">تم استلام الطلب</option><option value="تم قبول الطلب">تم قبول الطلب</option><option value="جاري تجهيز التلاوة">جاري تجهيز التلاوة</option><option value="جاري المونتاج والهندسة الصوتية">جاري المونتاج والهندسة الصوتية</option><option value="تم تحديد موعد النشر">تم تحديد موعد النشر</option><option value="تم النشر">تم النشر</option><option value="مرفوض">مرفوضة</option><option value="مطلوب تعديل">مطلوب تعديل</option></select><button class="btn primary" id="refreshRequestsBtn"><i class="bi bi-arrow-clockwise"></i> تحديث الطلبات</button><span class="pill" id="requestsCount">— طلب</span></div>
+<div class="toolbar"><input id="requestSearch" type="search" placeholder="ابحث بالاسم أو رقم الطلب أو الهاتف أو السورة..." aria-label="بحث في طلبات التلاوات" style="max-width:360px"><select id="requestStatusFilter" style="max-width:260px"><option value="all">كل الطلبات</option><option value="تم استلام الطلب">تم استلام الطلب</option><option value="تم قبول الطلب">تم قبول الطلب</option><option value="جاري تجهيز التلاوة">جاري تجهيز التلاوة</option><option value="جاري المونتاج والهندسة الصوتية">جاري المونتاج والهندسة الصوتية</option><option value="تم تحديد موعد النشر">تم تحديد موعد النشر</option><option value="تم النشر">تم النشر</option><option value="مرفوض">مرفوضة</option><option value="مطلوب تعديل">مطلوب تعديل</option></select><button class="btn primary" id="refreshRequestsBtn"><i class="bi bi-arrow-clockwise"></i> تحديث الطلبات</button><span class="pill" id="requestsCount">— طلب</span></div>
 <div id="requestsList"><div class="empty">جاري تحميل الطلبات...</div></div>
 </section>
 <section class="card panel" id="appearancePanel"><h2 class="gold">التحكم في مظهر الصفحات</h2><p class="hint">تحكم في ألوان وهوية العناصر العامة من إعدادات محفوظة في قاعدة البيانات. يلزم تحميل هذه الإعدادات في صفحات الموقع لتطبيقها فعلياً.</p><form id="appearanceForm"><div class="grid2"><div class="field"><label>اللون الأساسي</label><input id="themePrimary" type="color" value="#d4af37"></div><div class="field"><label>لون الخلفية</label><input id="themeBackground" type="color" value="#030508"></div></div><div class="field"><label>عنوان الموقع الظاهر</label><input id="siteTitle" maxlength="120"></div><div class="field"><label>رسالة الترحيب / الشريط الإعلاني</label><textarea id="siteAnnouncement"></textarea></div><div class="field"><label>رفع خط مخصص للموقع كله</label><input id="siteFontFile" type="file" accept=".ttf,.otf,.woff,.woff2"><small class="hint">اختر ملف الخط الذي تريده. سيتم تطبيقه على الرئيسية والتتبع والرسائل والمنشورات والتبرع ولوحة الإدارة. الحد الأقصى 450 كيلوبايت.</small><div id="siteFontStatus" class="hint">لا يوجد خط مخصص جديد مختار.</div></div><button class="btn primary">حفظ المظهر والخط</button></form></section>
@@ -96,30 +96,65 @@ function requestJsonp(params){
  });
 }
 async function getAdminToken(){const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('سجّل الدخول من جديد.');return session.access_token;}
+function safeRequestUrl(value){
+ try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
+}
+function driveRequestFileId(value){
+ const u=safeRequestUrl(value);if(!u)return '';
+ try{const x=new URL(u);if(!/(^|\\.)drive\\.google\\.com$/i.test(x.hostname))return '';
+ const m=x.pathname.match(/\\/file\\/d\\/([a-zA-Z0-9_-]+)/);return m?.[1]||x.searchParams.get('id')||'';}catch(_){return '';}
+}
+function requestPhotoSrc(value){
+ const url=safeRequestUrl(value);if(!url)return '';
+ const id=driveRequestFileId(url);return id?'https://drive.google.com/uc?export=view&id='+encodeURIComponent(id):url;
+}
+function requestDrivePreview(value){
+ const url=safeRequestUrl(value);if(!url)return '';
+ const id=driveRequestFileId(url);return id?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview':url;
+}
+function requestMediaMarkup(x){
+ const photo=safeRequestUrl(x.photoUrl),photoSrc=requestPhotoSrc(x.photoUrl),audio=safeRequestUrl(x.audioUrl);
+ const photoBlock=photoSrc
+  ?'<a class="request-media" href="'+photo+'" target="_blank" rel="noopener noreferrer" aria-label="فتح صورة القارئ بالحجم الكامل"><img src="'+photoSrc+'" alt="صورة القارئ" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.request-media\').classList.add(\'missing\');this.remove();this.closest(\'.request-media\').insertAdjacentHTML(\'beforeend\',\'<span>تعذر عرض الصورة — افتح الملف من الرابط</span>\')"><span class="media-label"><i class="bi bi-person-bounding-box"></i> صورة القارئ · اضغط للتكبير</span></a>'
+  :(x.photoUnavailable?'<div class="request-media missing">الصورة محفوظة، لكن رابطها غير متاح للعرض. راجع صلاحيات المشاركة.</div>':'<div class="request-media missing">لا توجد صورة مرفقة</div>');
+ let audioBlock='<div class="request-audio missing">لا يوجد تسجيل مرفق</div>';
+ if(audio){
+  const isDirect=/\\.(mp3|m4a|wav|ogg|oga|aac|webm)(?:$|[?#])/i.test(audio);
+  audioBlock=isDirect
+   ?'<div class="request-audio"><strong><i class="bi bi-headphones"></i> تسجيل القارئ</strong><audio controls preload="none" src="'+audio+'">المتصفح لا يدعم تشغيل الصوت.</audio><a href="'+audio+'" target="_blank" rel="noopener noreferrer" class="gold">فتح التسجيل في تبويب جديد</a></div>'
+   :'<div class="request-audio"><strong><i class="bi bi-headphones"></i> تسجيل القارئ</strong><iframe title="معاينة تسجيل القارئ" src="'+requestDrivePreview(audio)+'" width="100%" height="110" loading="lazy" allow="autoplay" referrerpolicy="no-referrer" style="border:0;border-radius:8px;background:#fff"></iframe><a href="'+audio+'" target="_blank" rel="noopener noreferrer" class="gold">فتح التسجيل في Google Drive</a></div>';
+ }else if(x.audioUnavailable){audioBlock='<div class="request-audio missing">التسجيل محفوظ، لكن رابط تشغيله غير متاح. راجع صلاحيات المشاركة.</div>';}
+ return '<div class="request-media-grid">'+photoBlock+audioBlock+'</div>';
+}
 async function loadQuranRequests(){
  const box=$('requestsList');box.innerHTML='<div class="empty">جاري تحميل الطلبات...</div>';
  const token=await getAdminToken();
  const data=await requestJsonp({admin:'requests',access_token:token});
  if(!data.success)throw new Error(data.error||'تعذر تحميل الطلبات.');
- const all=data.requests||[];$('requestsCount').textContent=all.length+' طلب';
+ const all=data.requests||[];$('requestsCount').textContent=all.length+' طلب إجمالي';
  const filter=$('requestStatusFilter').value;
- const rows=all.filter(x=>filter==='all'||x.status===filter);
+ const query=String($('requestSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const rows=all.filter(x=>{
+  const statusMatch=filter==='all'||x.status===filter;
+  const haystack=[x.name,x.requestId,x.phone,x.surah,x.status].map(v=>String(v||'').toLocaleLowerCase('ar')).join(' ');
+  return statusMatch&&(!query||haystack.includes(query));
+ });
  const stages=['تم استلام الطلب','تم قبول الطلب','جاري تجهيز التلاوة','جاري المونتاج والهندسة الصوتية','تم تحديد موعد النشر','تم النشر'];
- box.innerHTML=rows.map(x=>'<article class="item request-admin-card">'+
- '<div class="toolbar" style="justify-content:space-between"><strong>'+esc(x.name)+'</strong><span class="tag">'+esc(x.status)+'</span></div>'+
- '<p>رقم الطلب: <b dir="ltr" class="gold">'+esc(x.requestId)+'</b> · السورة: '+esc(x.surah)+' · '+esc(x.date)+' · إعادة تقديم: '+(Number(x.revisions)||0)+'</p>'+
- '<p>الهاتف: <span dir="ltr">'+esc(x.phone)+'</span></p>'+
- '<div class="request-media-grid">'+
- (x.photoUrl?'<div class="request-media"><img src="'+esc(x.photoUrl)+'" alt="صورة القارئ" loading="lazy"><span class="media-label"><i class="bi bi-person-bounding-box"></i> صورة القارئ</span></div>':(x.photoUnavailable?'<div class="request-media missing">الصورة محفوظة، لكن Google Drive لا يتيح فتحها بالرابط. راجع إعدادات المشاركة.</div>':'<div class="request-media missing">لا توجد صورة مرفقة</div>'))+
- (x.audioUrl?'<div class="request-audio"><strong><i class="bi bi-headphones"></i> تسجيل القارئ</strong><iframe title="معاينة تسجيل القارئ" src="'+esc(x.audioUrl)+'" width="100%" height="90" allow="autoplay" style="border:0;border-radius:8px;background:#fff"></iframe><a href="'+esc(x.audioUrl)+'" target="_blank" rel="noopener" class="gold">فتح التسجيل في Google Drive</a></div>':(x.audioUnavailable?'<div class="request-audio missing">التسجيل محفوظ، لكن Google Drive لا يتيحه للتشغيل بالرابط. راجع إعدادات المشاركة.</div>':'<div class="request-audio missing">لا يوجد تسجيل مرفق</div>'))+
- '</div>'+
- (x.note?'<p class="hint">آخر ملاحظة: '+esc(x.note)+'</p>':'')+
- '<div class="request-update-grid">'+
- '<div class="field"><label><i class="bi bi-signpost-split"></i> مرحلة الطلب</label><select data-status-for="'+esc(x.requestId)+'">'+stages.map(v=>'<option value="'+esc(v)+'" '+(x.status===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="مرفوض" '+(x.status==='مرفوض'?'selected':'')+'>مرفوض / يحتاج تعديل</option></select></div>'+
- '<div class="field"><label><i class="bi bi-calendar-event"></i> موعد النشر</label><input type="datetime-local" data-schedule-for="'+esc(x.requestId)+'" value="'+esc(x.scheduledAt||'')+'"></div>'+
- '<div class="field"><label><i class="bi bi-link-45deg"></i> رابط التلاوة المنشورة</label><input type="url" data-published-for="'+esc(x.requestId)+'" placeholder="https://..." value="'+esc(x.publishedUrl||'')+'"></div>'+
- '<div class="field"><label><i class="bi bi-chat-left-text"></i> رسالة تظهر للقارئ</label><input data-note-for="'+esc(x.requestId)+'" maxlength="1000" placeholder="مثال: التلاوة تحت المراجعة النهائية" value="'+esc(x.publicNote||'')+'"></div>'+
- '</div><div class="actions"><button class="btn primary" data-save-request="'+esc(x.requestId)+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><a class="btn" target="_blank" rel="noopener" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>').join('')||'<div class="empty">لا توجد طلبات في هذا التصنيف.</div>';
+ box.innerHTML=rows.map(x=>{
+  const id=esc(x.requestId),status=esc(x.status);
+  return '<article class="item request-admin-card">'+
+   '<div class="toolbar" style="justify-content:space-between"><strong>'+esc(x.name)+'</strong><span class="tag">'+status+'</span></div>'+
+   '<p>رقم الطلب: <b dir="ltr" class="gold">'+id+'</b> · السورة: '+esc(x.surah)+' · '+esc(x.date)+' · إعادة تقديم: '+(Number(x.revisions)||0)+'</p>'+
+   '<p>الهاتف: <span dir="ltr">'+esc(x.phone)+'</span></p>'+
+   requestMediaMarkup(x)+
+   (x.note?'<p class="hint">آخر ملاحظة: '+esc(x.note)+'</p>':'')+
+   '<div class="request-update-grid">'+
+   '<div class="field"><label><i class="bi bi-signpost-split"></i> مرحلة الطلب</label><select data-status-for="'+id+'">'+stages.map(v=>'<option value="'+esc(v)+'" '+(x.status===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="مرفوض" '+(x.status==='مرفوض'?'selected':'')+'>مرفوض / يحتاج تعديل</option><option value="مطلوب تعديل" '+(x.status==='مطلوب تعديل'?'selected':'')+'>مطلوب تعديل</option></select></div>'+
+   '<div class="field"><label><i class="bi bi-calendar-event"></i> موعد النشر</label><input type="datetime-local" data-schedule-for="'+id+'" value="'+esc(x.scheduledAt||'')+'"></div>'+
+   '<div class="field"><label><i class="bi bi-link-45deg"></i> رابط التلاوة المنشورة</label><input type="url" data-published-for="'+id+'" placeholder="https://..." value="'+esc(x.publishedUrl||'')+'"></div>'+
+   '<div class="field"><label><i class="bi bi-chat-left-text"></i> رسالة تظهر للقارئ</label><input data-note-for="'+id+'" maxlength="1000" placeholder="مثال: التلاوة تحت المراجعة النهائية" value="'+esc(x.publicNote||'')+'"></div>'+
+   '</div><div class="actions"><button class="btn primary" data-save-request="'+id+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><a class="btn" target="_blank" rel="noopener noreferrer" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>';
+ }).join('')||'<div class="empty">'+(query?'لا توجد طلبات تطابق البحث.':'لا توجد طلبات في هذا التصنيف.')+'</div>';
  return all;
 }
 async function submitRequestReview(requestId,status,note,scheduledAt,publishedUrl,publicNote){
@@ -147,6 +182,11 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
 }
 $('refreshRequestsBtn')?.addEventListener('click',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
 $('requestStatusFilter')?.addEventListener('change',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
+let requestSearchTimer;
+$('requestSearch')?.addEventListener('input',()=>{
+ clearTimeout(requestSearchTimer);
+ requestSearchTimer=setTimeout(()=>loadQuranRequests().catch(e=>notice(e.message,'error')),260);
+});
 $('requestsList')?.addEventListener('click',async e=>{
  const save=e.target.closest('[data-save-request]');
  if(!save)return;
