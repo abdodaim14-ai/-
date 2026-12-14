@@ -22,7 +22,6 @@ body:before{
  background-image:radial-gradient(rgba(241,217,155,.34) .7px,transparent .7px);
  background-size:26px 26px;mask-image:linear-gradient(to bottom,black,transparent 72%);
 }
-body>*{position:relative}
 .container,.wrap{width:min(94%,1180px)!important;max-width:1180px!important;margin-inline:auto!important}
 .header-section{padding:22px 16px 12px;margin-bottom:18px}
 .logo-main{width:clamp(86px,13vw,126px)!important;filter:drop-shadow(0 10px 24px rgba(216,183,106,.22))!important;animation:none!important}
