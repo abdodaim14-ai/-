@@ -48,8 +48,9 @@ function doPost(e) {
       sheet.getRange(rowNumber, 17).setValue(status === "مرفوض" ? note : publicNote);
       sheet.getRange(rowNumber, 18, 1, 4).setValues([[JSON.stringify(history), scheduledAt, publishedUrl, publicNote]]);
       const applicantUserId = String(sheet.getRange(rowNumber, 16).getValue() || "").trim();
-      const notificationSent = applicantUserId ? daaSendApplicantNotification_(p.access_token, applicantUserId, status, eventNote, String(p.requestId || ""), String(adminUser.id || "")) : false;
-      return daaJson_({success:true, requestId:p.requestId, status, notificationSent, history});
+      // لا ننتظر طلبات الإشعارات الخارجية أثناء حفظ الحالة؛ تحديث Google Sheets هو العملية الأساسية.
+      // تتولى لوحة الإدارة إرسال الإشعار بعد تأكيد الحفظ حتى لا يتعطل تغيير المرحلة بسبب خدمة الإشعارات.
+      return daaJson_({success:true, requestId:p.requestId, status, notificationPending:!!applicantUserId, history});
     }
 
     if (p.action === "replace") {
