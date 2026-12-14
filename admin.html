@@ -133,40 +133,50 @@ function requestMediaMarkup(x){
  }else if(x.audioUnavailable){audioBlock='<div class="request-audio missing">التسجيل محفوظ، لكن رابط تشغيله غير متاح. راجع صلاحيات المشاركة.</div>';}
  return '<div class="request-media-grid">'+photoBlock+audioBlock+'</div>';
 }
-async function loadQuranRequests(){
- const box=$('requestsList');box.innerHTML='<div class="empty">جاري تحميل الطلبات...</div>';
+async function fetchQuranRequests(){
  const token=await getAdminToken();
  const data=await requestJsonp({admin:'requests',access_token:token});
- if(!data.success)throw new Error(data.error||'تعذر تحميل الطلبات.');
- const all=data.requests||[];$('requestsCount').textContent=all.length+' طلب إجمالي';
- const filter=$('requestStatusFilter').value;
- const query=String($('requestSearch')?.value||'').trim().toLocaleLowerCase('ar');
- const rows=all.filter(x=>{
-  const statusMatch=filter==='all'||x.status===filter;
-  const haystack=[x.name,x.requestId,x.phone,x.surah,x.status].map(v=>String(v||'').toLocaleLowerCase('ar')).join(' ');
-  return statusMatch&&(!query||haystack.includes(query));
- });
- const stages=['تم استلام الطلب','تم قبول الطلب','جاري تجهيز التلاوة','جاري المونتاج والهندسة الصوتية','تم تحديد موعد النشر','تم النشر'];
- box.innerHTML=rows.map(x=>{
-  const id=esc(x.requestId),status=esc(x.status);
-  return '<article class="item request-admin-card">'+
-   '<div class="toolbar" style="justify-content:space-between"><strong>'+esc(x.name)+'</strong><span class="tag">'+status+'</span></div>'+
-   '<p>رقم الطلب: <b dir="ltr" class="gold">'+id+'</b> · السورة: '+esc(x.surah)+' · '+esc(x.date)+' · إعادة تقديم: '+(Number(x.revisions)||0)+'</p>'+
-   '<p>الهاتف: <span dir="ltr">'+esc(x.phone)+'</span></p>'+
-   requestMediaMarkup(x)+
-   (x.note?'<p class="hint">آخر ملاحظة: '+esc(x.note)+'</p>':'')+
-   '<div class="request-update-grid">'+
-   '<div class="field"><label><i class="bi bi-signpost-split"></i> مرحلة الطلب</label><select data-status-for="'+id+'">'+stages.map(v=>'<option value="'+esc(v)+'" '+(x.status===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="مرفوض" '+(x.status==='مرفوض'?'selected':'')+'>مرفوض / يحتاج تعديل</option><option value="مطلوب تعديل" '+(x.status==='مطلوب تعديل'?'selected':'')+'>مطلوب تعديل</option></select></div>'+
-   '<div class="field"><label><i class="bi bi-calendar-event"></i> موعد النشر</label><input type="datetime-local" data-schedule-for="'+id+'" value="'+esc(x.scheduledAt||'')+'"></div>'+
-   '<div class="field"><label><i class="bi bi-link-45deg"></i> رابط التلاوة المنشورة</label><input type="url" data-published-for="'+id+'" placeholder="https://..." value="'+esc(x.publishedUrl||'')+'"></div>'+
-   '<div class="field"><label><i class="bi bi-chat-left-text"></i> رسالة تظهر للقارئ</label><input data-note-for="'+id+'" maxlength="1000" placeholder="مثال: التلاوة تحت المراجعة النهائية" value="'+esc(x.publicNote||'')+'"></div>'+
-   '</div><div class="actions"><button class="btn primary" data-save-request="'+id+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><a class="btn" target="_blank" rel="noopener noreferrer" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>';
- }).join('')||'<div class="empty">'+(query?'لا توجد طلبات تطابق البحث.':'لا توجد طلبات في هذا التصنيف.')+'</div>';
- return all;
+ if(!data||!data.success)throw new Error(data?.error||'تعذر تحميل الطلبات.');
+ return Array.isArray(data.requests)?data.requests:[];
+}
+async function loadQuranRequests(options={}){
+ const box=$('requestsList');
+ const silent=options.silent===true;
+ if(!silent)box.innerHTML='<div class="empty">جاري تحميل الطلبات...</div>';
+ try{
+  const all=await fetchQuranRequests();
+  $('requestsCount').textContent=all.length+' طلب إجمالي';
+  const filter=$('requestStatusFilter').value;
+  const query=String($('requestSearch')?.value||'').trim().toLocaleLowerCase('ar');
+  const rows=all.filter(x=>{
+   const statusMatch=filter==='all'||x.status===filter;
+   const haystack=[x.name,x.requestId,x.phone,x.surah,x.status].map(v=>String(v||'').toLocaleLowerCase('ar')).join(' ');
+   return statusMatch&&(!query||haystack.includes(query));
+  });
+  const stages=['تم استلام الطلب','تم قبول الطلب','جاري تجهيز التلاوة','جاري المونتاج والهندسة الصوتية','تم تحديد موعد النشر','تم النشر'];
+  box.innerHTML=rows.map(x=>{
+   const id=esc(x.requestId),status=esc(x.status);
+   return '<article class="item request-admin-card">'+
+    '<div class="toolbar" style="justify-content:space-between"><strong>'+esc(x.name)+'</strong><span class="tag">'+status+'</span></div>'+
+    '<p>رقم الطلب: <b dir="ltr" class="gold">'+id+'</b> · السورة: '+esc(x.surah)+' · '+esc(x.date)+' · إعادة تقديم: '+(Number(x.revisions)||0)+'</p>'+
+    '<p>الهاتف: <span dir="ltr">'+esc(x.phone)+'</span></p>'+
+    requestMediaMarkup(x)+
+    (x.note?'<p class="hint">آخر ملاحظة: '+esc(x.note)+'</p>':'')+
+    '<div class="request-update-grid">'+
+    '<div class="field"><label><i class="bi bi-signpost-split"></i> مرحلة الطلب</label><select data-status-for="'+id+'">'+stages.map(v=>'<option value="'+esc(v)+'" '+(x.status===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="مرفوض" '+(x.status==='مرفوض'?'selected':'')+'>مرفوض / يحتاج تعديل</option><option value="مطلوب تعديل" '+(x.status==='مطلوب تعديل'?'selected':'')+'>مطلوب تعديل</option></select></div>'+
+    '<div class="field"><label><i class="bi bi-calendar-event"></i> موعد النشر</label><input type="datetime-local" data-schedule-for="'+id+'" value="'+esc(x.scheduledAt||'')+'"></div>'+
+    '<div class="field"><label><i class="bi bi-link-45deg"></i> رابط التلاوة المنشورة</label><input type="url" data-published-for="'+id+'" placeholder="https://..." value="'+esc(x.publishedUrl||'')+'"></div>'+
+    '<div class="field"><label><i class="bi bi-chat-left-text"></i> رسالة تظهر للقارئ</label><input data-note-for="'+id+'" maxlength="1000" placeholder="مثال: التلاوة تحت المراجعة النهائية" value="'+esc(x.publicNote||'')+'"></div>'+
+    '</div><div class="actions"><button class="btn primary" data-save-request="'+id+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><a class="btn" target="_blank" rel="noopener noreferrer" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>';
+  }).join('')||'<div class="empty">'+(query?'لا توجد طلبات تطابق البحث.':'لا توجد طلبات في هذا التصنيف.')+'</div>';
+  return all;
+ }catch(error){
+  if(!silent)box.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+esc(error.message)+' <button class="btn" id="retryRequestsBtn" type="button">إعادة المحاولة</button></div>';
+  throw error;
+ }
 }
 async function submitRequestReview(requestId,status,note,scheduledAt,publishedUrl,publicNote){
  const token=await getAdminToken();
- // إرسال POST كنموذج عادي داخل iframe مخفي؛ هذا يتجنب قيود CORS وإعادة التوجيه الخاصة بـ Apps Script.
  let frame=document.getElementById('daaRequestPostFrame');
  if(!frame){frame=document.createElement('iframe');frame.name='daaRequestPostFrame';frame.id='daaRequestPostFrame';frame.style.display='none';document.body.appendChild(frame);}
  const form=document.createElement('form');
@@ -174,20 +184,24 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
  const fields={action:'review',requestId,status,note,scheduledAt,publishedUrl,publicNote,access_token:token};
  Object.entries(fields).forEach(([name,value])=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value??'');form.appendChild(input);});
  document.body.appendChild(form);form.submit();form.remove();
- // لا نفترض نجاح الطلب بمجرد إرساله: نعيد القراءة عدة مرات حتى يظهر التغيير في Google Sheets.
+ // تحقق هادئ من المصدر مباشرة: لا نعيد رسم القائمة ولا نظهر رسالة التحميل أثناء الانتظار.
  let lastError=null;
- for(let attempt=0;attempt<15;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,1000));
+ for(let attempt=0;attempt<10;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,1500));
   try{
-   const rows=await loadQuranRequests();
-   const saved=rows.find(row=>row.requestId===requestId);
-   if(saved&&saved.status===status)return saved;
+   const rows=await fetchQuranRequests();
+   const saved=rows.find(row=>String(row.requestId)===String(requestId));
+   if(saved&&saved.status===status){
+    await loadQuranRequests({silent:true});
+    return saved;
+   }
   }catch(error){lastError=error;}
  }
- if(lastError)throw new Error('تم إرسال التحديث لكن تعذر إعادة قراءة الطلب للتحقق منه: '+lastError.message+' — راجع نشر Apps Script وصلاحية حساب الإدارة.');
- throw new Error('لم يظهر التحديث في Google Sheets بعد 15 ثانية. راجع نشر أحدث نسخة من Apps Script، ثم تحقق من صلاحية الإدارة وسجل التنفيذ في Apps Script.');
+ if(lastError)throw new Error('لم أستطع تأكيد التحديث من الخادم: '+lastError.message+'؛ لم يتم تأكيد الحفظ.');
+ throw new Error('لم يؤكد الخادم تغيير حالة الطلب بعد 15 ثانية. راجع اتصال Apps Script وسجل التنفيذ قبل إعادة المحاولة.');
 }
 $('refreshRequestsBtn')?.addEventListener('click',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
+$('requestsList')?.addEventListener('click',e=>{if(e.target.closest('#retryRequestsBtn'))loadQuranRequests().catch(err=>notice(err.message,'error'));});
 $('requestStatusFilter')?.addEventListener('change',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
 let requestSearchTimer;
 $('requestSearch')?.addEventListener('input',()=>{
@@ -205,9 +219,9 @@ $('requestsList')?.addEventListener('click',async e=>{
  const publicNote=$('requestsList').querySelector('[data-note-for="'+CSS.escape(id)+'"]').value.trim();
  let note=publicNote;
  if(status==='مرفوض'){note=prompt('اكتب سبب الرفض أو التعديل المطلوب، وسيظهر للقارئ:',publicNote||'يرجى مراجعة جودة التسجيل أو الصورة وإعادة الإرسال.');if(!note||!note.trim())return;}
- try{save.disabled=true;save.textContent='جاري الحفظ...';await submitRequestReview(id,status,note,scheduledAt,publishedUrl,publicNote);notice('تم حفظ المرحلة وإرسال التحديث.');}
+ try{save.disabled=true;save.textContent='جاري الحفظ والتحقق...';await submitRequestReview(id,status,note,scheduledAt,publishedUrl,publicNote);notice('تم تأكيد حفظ المرحلة وإرسال التحديث.');}
  catch(err){notice('تعذر تحديث الطلب: '+err.message,'error');}
- finally{save.disabled=false;save.textContent='حفظ تحديث الطلب وإرسال إشعار';}
+ finally{save.disabled=false;save.innerHTML='<i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار';}
 });
 
 let visitorsLoading=false;
