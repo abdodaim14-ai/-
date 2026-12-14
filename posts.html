@@ -20,6 +20,7 @@
 @media(max-width:390px){.social-header{padding-inline:5px}.social-brand{flex-basis:40px;width:40px}.social-brand img{width:38px;height:38px}.social-nav a{padding-inline:7px}.social-nav a i{font-size:1.18rem}}
 
 </style><link rel="stylesheet" href="site-redesign.css?v=20261214-1">
+<link rel="stylesheet" href="site-luxury.css?v=20261214-14">
 </head><body><main class="wrap">
 <header class="social-header" aria-label="رأس منصة داعم المواهب">
   <a class="social-brand" href="index.html" aria-label="داعم المواهب - الرئيسية"><img src="https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png" alt="شعار داعم المواهب"></a>
@@ -51,4 +52,6 @@ $('notificationItems').addEventListener('click',async e=>{const b=e.target.close
 $('markAllRead').addEventListener('click',async()=>{const {error}=await db.rpc('platform_mark_all_notifications_read');if(error)say(error.message);else loadNotifications();});
 async function init(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;$('composer').hidden=!user;$('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload();};db.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;$('composer').hidden=!user;$('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('gate').classList.remove('show');if(user){localStorage.removeItem('daem_posts_guest_start');loadFeed();loadNotifications();}else{gateStart();loadFeed();loadNotifications();}});gateStart();await loadFeed();await loadNotifications();}
 $('loginBtn').onclick=()=>location.href='index.html#accountPanel';init().catch(e=>say('حدث خطأ: '+e.message));})();
-</script><script src="site-theme.js"></script>\n</body></html>
+</script><script src="site-theme.js"></script>
+<script src="site-luxury.js?v=20261214-14"></script>
+</body></html>
