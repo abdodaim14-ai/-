@@ -1,0 +1,28 @@
+{
+  "name": "daaem-almawaheb-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android and Windows wrappers for Daaem Al-Mawaheb Quran platform",
+  "main": "electron-main.cjs",
+  "scripts": {
+    "app:prepare": "node scripts/prepare-app.mjs",
+    "app:android": "npm run app:prepare && cap sync android",
+    "app:windows": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.daaem.almawaheb",
+    "productName": "Daaem Al-Mawaheb",
+    "directories": { "output": "release" },
+    "files": ["electron-main.cjs"],
+    "asar": true,
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": true, "perMachine": false, "allowToChangeInstallationDirectory": false }
+  }
+}
