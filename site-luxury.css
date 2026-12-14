@@ -204,3 +204,47 @@ header:not(.social-header),.top,.bar{
  .daa-hero-emblem.daa-hero-logo-emblem{width:min(270px,76vw)!important;padding:15px!important}
  .daa-logo-circle{width:clamp(155px,52vw,205px)!important}
 }
+
+
+/* Clean, unaltered platform logo: no crop, glow, dots, filter or decorative disc */
+.daa-hero-art .daa-orbit,.daa-hero-art .daa-hero-spark{display:none!important}
+.daa-hero-emblem.daa-hero-logo-emblem{
+ width:min(300px,78vw)!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;
+ padding:0!important;gap:8px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;filter:none!important;
+}
+.daa-logo-circle{
+ width:clamp(190px,25vw,280px)!important;height:auto!important;aspect-ratio:auto!important;
+ display:block!important;overflow:visible!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.daa-logo-circle img{
+ display:block!important;width:100%!important;height:auto!important;max-height:300px!important;
+ object-fit:contain!important;object-position:center!important;padding:0!important;margin:0 auto!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ filter:none!important;animation:none!important;transform:none!important;image-rendering:auto!important;
+}
+.daa-hero-emblem.daa-hero-logo-emblem>span{margin-top:8px!important;font-size:clamp(.95rem,1.6vw,1.2rem)!important}
+.daa-hero-emblem.daa-hero-logo-emblem>small{font-size:.82rem!important}
+@media(max-width:640px){.daa-hero-art{min-height:250px!important}.daa-hero-emblem.daa-hero-logo-emblem{width:min(260px,76vw)!important}.daa-logo-circle{width:clamp(175px,55vw,235px)!important}}
+
+/* Compact responsive layout */
+.container{max-width:1080px!important}
+.glass-card{border-radius:20px!important;margin-bottom:16px!important}
+.header-section{margin-bottom:22px!important}
+.info-bar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;padding:14px!important}
+.info-item{padding:10px 8px!important;border-radius:14px!important}
+.info-item i{font-size:1.35rem!important;margin-bottom:5px!important}
+.info-val{font-size:.92rem!important}
+.counter-val{font-size:1.35rem!important}
+.daa-quick-links{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important;gap:10px!important}
+.daa-quick-links>*{min-width:0!important}
+.form-card,.announcement-card,.tracking-card{padding:clamp(14px,2vw,22px)!important}
+.field{margin-bottom:14px!important}
+.field label{font-size:.96rem!important;margin-bottom:7px!important}
+.field input,.field select,.field textarea,.surah-picker-btn{font-size:1rem!important;padding:12px 14px!important;border-radius:12px!important}
+.s-box{width:56px!important;height:56px!important}
+.s-box i{font-size:1.35rem!important}
+.social-row{gap:10px!important}
+@media(max-width:760px){.info-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}.container{width:94%!important}}
+@media(max-width:390px){.info-bar{grid-template-columns:1fr 1fr!important;gap:8px!important}.info-item{padding:8px 5px!important}}
