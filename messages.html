@@ -921,6 +921,7 @@
 @media(max-width:390px){.social-header{padding-inline:5px}.social-brand{flex-basis:40px;width:40px}.social-brand img{width:38px;height:38px}.social-nav a{padding-inline:7px}.social-nav a i{font-size:1.18rem}}
 
 </style><link rel="stylesheet" href="site-redesign.css?v=20261214-1">
+<link rel="stylesheet" href="site-luxury.css?v=20261214-14">
 </head><body>
 <div class="ambient-light light-1"></div><div class="ambient-light light-2"></div>
 <div class="container animate__animated animate__fadeIn">
@@ -1444,5 +1445,7 @@ document.addEventListener('visibilitychange',()=>{
 <script>
 (()=>{const c=window.communitySupabase;if(!c)return;const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[x]));c.rpc("get_public_ads",{p_page_path:location.pathname||"/"}).then(({data,error})=>{if(error||!Array.isArray(data))return;const render=(id,allowed)=>{const slot=document.getElementById(id);if(!slot)return;let rows=data.filter(a=>allowed.includes(String(a.placement||"").toLowerCase()));const groups=new Map(),singles=[];rows.forEach(a=>a.rotation_group?(groups.has(a.rotation_group)||groups.set(a.rotation_group,[]),groups.get(a.rotation_group).push(a)):singles.push(a));rows=[...singles,...[...groups.values()].map(g=>g[Math.floor(Math.random()*g.length)])];slot.innerHTML="";rows.forEach(a=>{const el=document.createElement("a");el.className="managed-ad-card";el.href=a.target_url||"#";el.target="_blank";el.rel="noopener noreferrer sponsored";if(a.image_url){const im=document.createElement("img");im.src=a.image_url;im.alt=a.title||"إعلان";el.appendChild(im)}const t=document.createElement("div");t.className="managed-ad-copy";t.textContent=a.ad_text||a.title||"";el.appendChild(t);slot.appendChild(el);c.rpc("track_public_ad_event",{p_ad_id:a.id,p_event_type:"impression",p_page_path:location.pathname||"/"});el.addEventListener("click",()=>c.rpc("track_public_ad_event",{p_ad_id:a.id,p_event_type:"click",p_page_path:location.pathname||"/"}));});slot.hidden=!rows.length};render("managedTopAds",["top","header","top_of_page","all_pages"]);render("managedBottomAds",["bottom","footer","bottom_of_page"])}).catch(console.warn)})();
 </script>
-<script src="site-theme.js"></script>\n</body>
+<script src="site-theme.js"></script>
+<script src="site-luxury.js?v=20261214-14"></script>
+</body>
 </html>
