@@ -101,8 +101,8 @@ function safeRequestUrl(value){
 }
 function driveRequestFileId(value){
  const u=safeRequestUrl(value);if(!u)return '';
- try{const x=new URL(u);if(!/(^|\\.)drive\\.google\\.com$/i.test(x.hostname))return '';
- const m=x.pathname.match(/\\/file\\/d\\/([a-zA-Z0-9_-]+)/);return m?.[1]||x.searchParams.get('id')||'';}catch(_){return '';}
+ try{const x=new URL(u);if(!/(^|\.)drive\.google\.com$/i.test(x.hostname))return '';
+ const m=x.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);return m?.[1]||x.searchParams.get('id')||'';}catch(_){return '';}
 }
 function requestPhotoSrc(value){
  const url=safeRequestUrl(value);if(!url)return '';
@@ -119,7 +119,7 @@ function requestMediaMarkup(x){
   :(x.photoUnavailable?'<div class="request-media missing">الصورة محفوظة، لكن رابطها غير متاح للعرض. راجع صلاحيات المشاركة.</div>':'<div class="request-media missing">لا توجد صورة مرفقة</div>');
  let audioBlock='<div class="request-audio missing">لا يوجد تسجيل مرفق</div>';
  if(audio){
-  const isDirect=/\\.(mp3|m4a|wav|ogg|oga|aac|webm)(?:$|[?#])/i.test(audio);
+  const isDirect=/\.(mp3|m4a|wav|ogg|oga|aac|webm)(?:$|[?#])/i.test(audio);
   audioBlock=isDirect
    ?'<div class="request-audio"><strong><i class="bi bi-headphones"></i> تسجيل القارئ</strong><audio controls preload="none" src="'+audio+'">المتصفح لا يدعم تشغيل الصوت.</audio><a href="'+audio+'" target="_blank" rel="noopener noreferrer" class="gold">فتح التسجيل في تبويب جديد</a></div>'
    :'<div class="request-audio"><strong><i class="bi bi-headphones"></i> تسجيل القارئ</strong><iframe title="معاينة تسجيل القارئ" src="'+requestDrivePreview(audio)+'" width="100%" height="110" loading="lazy" allow="autoplay" referrerpolicy="no-referrer" style="border:0;border-radius:8px;background:#fff"></iframe><a href="'+audio+'" target="_blank" rel="noopener noreferrer" class="gold">فتح التسجيل في Google Drive</a></div>';
