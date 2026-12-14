@@ -20,6 +20,11 @@
 <div id="notice" class="notice" role="status"></div>
 <section class="card"><h2 class="gold">ملخص المنصة</h2><div class="stats"><div class="stat"><i class="bi bi-people"></i><strong id="membersCount">—</strong><span>الأعضاء</span></div><div class="stat"><i class="bi bi-patch-check"></i><strong id="verifiedCount">—</strong><span>موثقون</span></div><div class="stat"><i class="bi bi-flag"></i><strong id="reportsCount">—</strong><span>بلاغات مفتوحة</span></div><div class="stat"><i class="bi bi-bell"></i><strong id="notificationsCount">—</strong><span>إشعارات</span></div><div class="stat"><i class="bi bi-activity"></i><strong id="eventsCount">—</strong><span>أحداث مسجلة</span></div></div></section>
 <nav class="tabs" aria-label="أقسام لوحة الإدارة">
+<div class="admin-tab-tools">
+ <label for="adminTabSearch"><i class="bi bi-search"></i> بحث سريع داخل لوحة التحكم</label>
+ <input id="adminTabSearch" type="search" placeholder="اكتب اسم القسم... (Ctrl + K)" autocomplete="off" aria-describedby="adminTabSearchCount">
+ <span id="adminTabSearchCount" role="status" aria-live="polite">17 قسم متاح</span>
+</div>
 <button class="tab active" data-tab="quranRequestsPanel"><i class="bi bi-mic-fill"></i> طلبات التلاوات</button>
 <button class="tab" data-tab="quranManagementPanel"><i class="bi bi-book-half"></i> القراء والمسابقات</button>
 <button class="tab" data-tab="membersPanel"><i class="bi bi-people"></i> الأعضاء</button>
@@ -250,6 +255,27 @@ $('p5AwardForm').addEventListener('submit',async e=>{e.preventDefault();try{awai
 $('p5StoriesList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.p5StoryDelete){if(!confirm('حذف القصة؟'))return;await rpc('admin_phase5_delete_story',{p_id:b.dataset.p5StoryDelete});await loadPhase5();}if(b.dataset.p5StoryEdit){const rows=await rpc('admin_phase5_list_stories'),x=rows.find(v=>v.id===b.dataset.p5StoryEdit);if(x){$('p5StoryId').value=x.id;$('p5StoryTitle').value=x.title;$('p5StoryBody').value=x.body;$('p5StoryImage').value=x.image_url||'';$('p5StoryPublished').value=String(x.is_published);}}}catch(x){notice(x.message,'error');}});
 $('p5PollsList').addEventListener('click',async e=>{const b=e.target.closest('[data-p5-poll-delete]');if(!b||!confirm('حذف الاستطلاع وكل الأصوات المرتبطة به؟'))return;try{await rpc('admin_phase5_delete_poll',{p_id:b.dataset.p5PollDelete});await loadPhase5();}catch(x){notice(x.message,'error');}});
 
+const adminTabSearch=$('adminTabSearch'),adminTabSearchCount=$('adminTabSearchCount');
+const normalizeAdminText=value=>String(value||'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').trim();
+function filterAdminTabs(){
+ const query=normalizeAdminText(adminTabSearch.value);
+ let visible=0;
+ document.querySelectorAll('.tabs .tab').forEach(tab=>{
+  const match=!query||normalizeAdminText(tab.textContent).includes(query);
+  tab.hidden=!match;
+  if(match)visible++;
+ });
+ adminTabSearchCount.textContent=query?visible+' قسم مطابق':visible+' قسم متاح';
+}
+adminTabSearch.addEventListener('input',filterAdminTabs);
+document.addEventListener('keydown',event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+  event.preventDefault();adminTabSearch.focus();adminTabSearch.select();
+ }
+ if(event.key==='Escape'&&document.activeElement===adminTabSearch){
+  adminTabSearch.value='';filterAdminTabs();adminTabSearch.blur();
+ }
+});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
