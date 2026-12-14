@@ -1,0 +1,11 @@
+{
+  "appId": "com.daaem.almawaheb",
+  "appName": "Daaem Al-Mawaheb",
+  "webDir": "dist",
+  "server": {
+    "url": "https://abdodaim14-ai.github.io/-/",
+    "cleartext": false,
+    "allowNavigation": ["abdodaim14-ai.github.io", "*.supabase.co", "accounts.google.com", "www.facebook.com"]
+  },
+  "android": { "allowMixedContent": false }
+}
