@@ -172,3 +172,35 @@ header:not(.social-header),.top,.bar{
 }
 .top a,.bar a,.brand{color:var(--daa-gold-light)!important}
 .badge,.status,.pill{border-color:rgba(214,173,82,.28)!important}
+
+/* Prominent original platform logo in the home hero */
+.daa-hero-art{min-height:clamp(300px,34vw,440px)!important;overflow:visible!important}
+.daa-hero-emblem.daa-hero-logo-emblem{
+ width:min(310px,78vw)!important;height:auto!important;min-height:0!important;
+ aspect-ratio:1/1!important;padding:20px!important;display:flex!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:12px!important;border-radius:50%!important;position:relative!important;
+ background:radial-gradient(circle at 50% 42%,rgba(255,226,155,.18),rgba(8,8,8,.98) 69%)!important;
+ box-shadow:0 0 0 9px rgba(214,173,82,.055),0 0 0 18px rgba(214,173,82,.025),0 0 85px rgba(214,173,82,.24),inset 0 0 55px rgba(214,173,82,.13)!important;
+}
+.daa-logo-circle{
+ width:clamp(150px,19vw,225px)!important;aspect-ratio:1/1!important;
+ border-radius:50%!important;display:grid!important;place-items:center!important;
+ overflow:hidden!important;padding:9px!important;
+ background:linear-gradient(145deg,#f8e4ae,#a97925 48%,#f4d98e)!important;
+ border:2px solid rgba(255,231,174,.9)!important;
+ box-shadow:0 0 30px rgba(214,173,82,.32),inset 0 0 0 5px rgba(0,0,0,.88)!important;
+}
+.daa-logo-circle img{
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:contain!important;border-radius:50%!important;
+ background:#080808!important;padding:7px!important;
+ filter:drop-shadow(0 5px 13px rgba(0,0,0,.48))!important;
+}
+.daa-hero-emblem.daa-hero-logo-emblem>span{font-size:clamp(1rem,1.7vw,1.3rem)!important;font-weight:800!important;color:#f7e8c3!important}
+.daa-hero-emblem.daa-hero-logo-emblem>small{font-size:.88rem!important;color:#c8b991!important}
+@media(max-width:640px){
+ .daa-hero-art{min-height:290px!important;margin-top:12px!important}
+ .daa-hero-emblem.daa-hero-logo-emblem{width:min(270px,76vw)!important;padding:15px!important}
+ .daa-logo-circle{width:clamp(155px,52vw,205px)!important}
+}
