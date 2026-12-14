@@ -1,8 +1,8 @@
 /* داعم المواهب — Unified visual identity / 2026 */
 :root{
- --daa-bg:#071713;--daa-surface:#0d211b;--daa-surface-2:#102a22;
- --daa-line:rgba(205,171,91,.22);--daa-gold:#d8b76a;--daa-gold-bright:#f1d99b;
- --daa-green:#2c8064;--daa-text:#f5f4ed;--daa-muted:#b5c2b9;
+ --daa-bg:var(--luxury-bg,var(--bg,#071713));--daa-surface:#0d211b;--daa-surface-2:#102a22;
+ --daa-line:rgba(205,171,91,.22);--daa-gold:var(--gold-primary,var(--gold,#d8b76a));--daa-gold-bright:var(--gold-light,var(--text-gold,#f1d99b));
+ --daa-green:#2c8064;--daa-text:var(--text-primary,#f5f4ed);--daa-muted:var(--text-secondary,#b5c2b9);
  --daa-shadow:0 18px 48px rgba(0,0,0,.28);
  color-scheme:dark;
 }
@@ -12,7 +12,7 @@ body{
  background:
   radial-gradient(ellipse at 8% 0%,rgba(41,119,88,.23),transparent 38%),
   radial-gradient(ellipse at 100% 24%,rgba(185,145,69,.12),transparent 34%),
-  linear-gradient(155deg,#071713 0%,#081b16 48%,#091511 100%)!important;
+  linear-gradient(155deg,var(--daa-bg) 0%,#081b16 48%,#091511 100%)!important;
  background-attachment:fixed!important;
  font-family:"Cairo","Tajawal","Segoe UI",Tahoma,Arial,sans-serif!important;
  line-height:1.75;
