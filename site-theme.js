@@ -28,7 +28,7 @@ function installSupportWidget(db){
  const css=document.createElement('style');
  css.id='daa-support-widget-style';
  css.textContent=[
- '#daaSupportLauncher{position:fixed;z-index:99990;right:18px;bottom:18px;border:1px solid #e4c46d;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#ffe8a0,#c99b38);color:#17120a;font:700 14px/1.2 inherit;box-shadow:0 8px 28px #0008;cursor:pointer;display:flex;align-items:center;gap:9px}',
+ '#daaSupportLauncher{position:fixed;z-index:99990;right:18px;bottom:18px;border:1px solid #e4c46d;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#ffe8a0,#c99b38);color:#17120a;font:inherit;font-size:14px;font-weight:700;line-height:1.2;box-shadow:0 8px 28px #0008;cursor:pointer;display:flex;align-items:center;gap:9px}',
  '#daaSupportLauncher i{font-size:17px}',
  '#daaSupportModal{position:fixed;inset:0;z-index:99999;background:#02050bdc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}',
  '#daaSupportModal.open{display:flex}',
