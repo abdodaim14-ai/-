@@ -175,6 +175,23 @@ async function loadQuranRequests(options={}){
   throw error;
  }
 }
+async function sendRequestStatusNotification(saved,status,note,scheduledAt,publishedUrl,publicNote){
+ const userId=String(saved?.userId||'').trim();
+ if(!userId)return false;
+ const requestId=String(saved.requestId||'');
+ const trackingUrl='https://abdodaim14-ai.github.io/-/track.html?id='+encodeURIComponent(requestId);
+ let body;
+ if(status==='مرفوض'||status==='مطلوب تعديل'){
+  body='طلب التلاوة رقم '+requestId+' يحتاج إلى تعديل. السبب: '+(note||'يرجى مراجعة الملفات')+' افتح صفحة التتبع لاستبدال الصورة أو التسجيل: '+trackingUrl;
+ }else if(status==='تم قبول الطلب'){
+  body='تم قبول طلب التلاوة رقم '+requestId+'، شكرًا لمشاركتك. تابع صفحة التتبع: '+trackingUrl;
+ }else{
+  body='تم تحديث حالة طلب التلاوة رقم '+requestId+' إلى: '+status+'. '+(status==='تم تحديد موعد النشر'&&scheduledAt?'موعد النشر: '+scheduledAt+'. ':'')+trackingUrl;
+ }
+ const {data,error}=await db.rpc('admin_send_notification',{p_target_user_id:userId,p_title:'تحديث طلب التلاوة',p_body:body});
+ if(error)throw error;
+ return true;
+}
 async function submitRequestReview(requestId,status,note,scheduledAt,publishedUrl,publicNote){
  const token=await getAdminToken();
  let frame=document.getElementById('daaRequestPostFrame');
@@ -193,6 +210,9 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
    const saved=rows.find(row=>String(row.requestId)===String(requestId));
    if(saved&&saved.status===status){
     await loadQuranRequests({silent:true});
+    // الإشعار عملية مستقلة: لا تجعل فشلها أو بطئها يلغي نجاح تحديث الحالة.
+    sendRequestStatusNotification(saved,status,note,scheduledAt,publishedUrl,publicNote)
+      .catch(error=>console.warn('تعذر إرسال إشعار تحديث الطلب:',error));
     return saved;
    }
   }catch(error){lastError=error;}
