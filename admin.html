@@ -256,7 +256,7 @@ $('p5StoriesList').addEventListener('click',async e=>{const b=e.target.closest('
 $('p5PollsList').addEventListener('click',async e=>{const b=e.target.closest('[data-p5-poll-delete]');if(!b||!confirm('حذف الاستطلاع وكل الأصوات المرتبطة به؟'))return;try{await rpc('admin_phase5_delete_poll',{p_id:b.dataset.p5PollDelete});await loadPhase5();}catch(x){notice(x.message,'error');}});
 
 const adminTabSearch=$('adminTabSearch'),adminTabSearchCount=$('adminTabSearchCount');
-const normalizeAdminText=value=>String(value||'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').trim();
+const normalizeAdminText=value=>String(value||'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').trim();
 function filterAdminTabs(){
  const query=normalizeAdminText(adminTabSearch.value);
  let visible=0;
