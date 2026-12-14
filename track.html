@@ -96,6 +96,6 @@ document.getElementById('replaceForm').addEventListener('submit',async e=>{e.pre
 const params=new URLSearchParams(location.search);if(params.get('id')){document.getElementById('requestId').value=params.get('id');document.getElementById('trackForm').hidden=true;document.getElementById('trackForm').requestSubmit();}
 if(params.get('id')){window.setInterval(()=>{if(document.visibilityState==='visible')lookup(params.get('id')).catch(()=>{});},45000);}
 </script>
-<script src="site-theme.js?v=20261214-15"></script>
+<script src="site-theme.js?v=20261214-16"></script>
 <script src="site-luxury.js?v=20261214-14"></script>
 </body></html>
