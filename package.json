@@ -7,7 +7,7 @@
   "scripts": {
     "app:prepare": "node scripts/prepare-app.mjs",
     "app:android": "npm run app:prepare && cap sync android",
-    "app:windows": "electron-builder --win nsis portable"
+    "app:windows": "electron-builder --win nsis portable --publish never"
   },
   "devDependencies": {
     "@capacitor/android": "^7.0.0",
