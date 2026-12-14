@@ -1855,15 +1855,6 @@
         }
     });
 
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js')
-            .then(reg => {
-                setInterval(() => { reg.update(); }, 60000);
-            }).catch(err => console.log('SW Registration failed', err));
-        });
-    }
-
     let deferredPrompt;
     const pwaBanner = document.getElementById('pwa-install-banner');
     const pwaBtn = document.getElementById('pwa-btn');
