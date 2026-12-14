@@ -210,7 +210,36 @@ async function loadPhase4Backups(){const rows=await rpc('admin_list_backup_regis
 $('phase4Refresh')?.addEventListener('click',()=>loadPhase4().then(loadPhase4Donations).catch(e=>notice('تعذر تحميل تقارير المرحلة الرابعة: '+e.message,'error')));
 $('p4LoadDonations')?.addEventListener('click',()=>loadPhase4Donations().catch(e=>notice(e.message,'error')));
 $('p4BackupForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await rpc('admin_register_backup',{p_label:$('p4BackupLabel').value.trim(),p_location_ref:$('p4BackupLocation').value.trim()});e.target.reset();notice('تم تسجيل النسخة الاحتياطية في سجل المتابعة.');await loadPhase4Backups();}catch(x){notice('تعذر تسجيل النسخة: '+x.message,'error');}});
-async function refresh(){try{await Promise.all([loadStats(),loadMembers($('memberSearch').value),loadReports(),loadNotifications(),loadActivity($('activitySearch').value),loadContent(),loadSettings(),loadLiveVisitors(),loadCampaigns(),loadAdvancedAds(),loadDesignVersions(),loadQuranRequests()]);}catch(e){console.error(e);notice('تعذر تحميل بعض أقسام اللوحة: '+e.message,'error');}}
+async function loadAdminPanel(panelId){
+ const loaders={
+  quranRequestsPanel:()=>loadQuranRequests(),
+  quranManagementPanel:()=>loadQuranAdmin(),
+  membersPanel:()=>loadMembers($('memberSearch').value),
+  reportsPanel:()=>loadReports(),
+  messagesModerationPanel:()=>loadModerationMessages(),
+  notificationsPanel:()=>loadNotifications(),
+  visitorsPanel:()=>loadLiveVisitors(),
+  contentPanel:()=>loadContent(),
+  adsPanel:()=>loadAdvancedAds(),
+  campaignsPanel:()=>loadCampaigns(),
+  phase5Panel:()=>loadPhase5(),
+  appearancePanel:()=>loadSettings(),
+  visualEditorPanel:()=>loadDesignVersions(),
+  activityPanel:()=>loadActivity($('activitySearch').value),
+  phase4Panel:()=>loadPhase4().then(loadPhase4Donations),
+  maintenancePanel:()=>loadSettings(),
+  settingsPanel:()=>loadSettings()
+ };
+ const loader=loaders[panelId];
+ if(loader) await loader();
+}
+async function refresh(){
+ try{
+  await loadStats();
+  const active=document.querySelector('.tab.active')?.dataset.tab||'quranRequestsPanel';
+  await loadAdminPanel(active);
+ }catch(e){console.error(e);notice('تعذر تحميل القسم الحالي: '+e.message,'error');}
+}
 
 async function loadPhase5(){const [stories,polls,badges]=await Promise.all([rpc('admin_phase5_list_stories'),rpc('admin_phase5_list_polls'),rpc('admin_phase5_list_badges')]);$('p5StoriesList').innerHTML=(stories||[]).map(x=>`<div class="item"><strong>${esc(x.title)}</strong><p>${esc(x.body.slice(0,180))}</p><span class="tag">${x.is_published?'منشورة':'مسودة'}</span><div class="actions"><button class="btn" data-p5-story-edit="${x.id}">تعديل</button><button class="btn danger" data-p5-story-delete="${x.id}">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد قصص.</div>';$('p5PollsList').innerHTML=(polls||[]).map(x=>`<div class="item"><strong>${esc(x.question)}</strong><p>${(x.options||[]).map(o=>esc(o.option_text)+' ('+o.votes+')').join(' · ')}</p><span class="tag">${x.is_published?'منشور':'مسودة'}</span><div class="actions"><button class="btn danger" data-p5-poll-delete="${x.id}">حذف الاستطلاع</button></div></div>`).join('')||'<div class="empty">لا توجد استطلاعات.</div>';$('p5BadgesList').innerHTML=(badges||[]).map(x=>`<div class="item"><strong>${esc(x.title)}</strong> <span class="tag">${esc(x.code)}</span><p>${esc(x.description||'')}</p></div>`).join('')||'<div class="empty">لا توجد شارات.</div>';$('p5AwardBadge').innerHTML=(badges||[]).filter(x=>x.is_active).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');}
 $('p5StoryForm').addEventListener('submit',async e=>{e.preventDefault();try{await rpc('admin_phase5_save_story',{p_id:$('p5StoryId').value||null,p_title:$('p5StoryTitle').value,p_body:$('p5StoryBody').value,p_image_url:$('p5StoryImage').value,p_published:$('p5StoryPublished').value==='true',p_expires_at:null});e.target.reset();$('p5StoryId').value='';await loadPhase5();notice('تم حفظ القصة.');}catch(x){notice(x.message,'error');}});
@@ -220,7 +249,14 @@ $('p5AwardForm').addEventListener('submit',async e=>{e.preventDefault();try{awai
 $('p5StoriesList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.p5StoryDelete){if(!confirm('حذف القصة؟'))return;await rpc('admin_phase5_delete_story',{p_id:b.dataset.p5StoryDelete});await loadPhase5();}if(b.dataset.p5StoryEdit){const rows=await rpc('admin_phase5_list_stories'),x=rows.find(v=>v.id===b.dataset.p5StoryEdit);if(x){$('p5StoryId').value=x.id;$('p5StoryTitle').value=x.title;$('p5StoryBody').value=x.body;$('p5StoryImage').value=x.image_url||'';$('p5StoryPublished').value=String(x.is_published);}}}catch(x){notice(x.message,'error');}});
 $('p5PollsList').addEventListener('click',async e=>{const b=e.target.closest('[data-p5-poll-delete]');if(!b||!confirm('حذف الاستطلاع وكل الأصوات المرتبطة به؟'))return;try{await rpc('admin_phase5_delete_poll',{p_id:b.dataset.p5PollDelete});await loadPhase5();}catch(x){notice(x.message,'error');}});
 
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='quranRequestsPanel')loadQuranRequests().catch(e=>notice('تعذر تحميل طلبات التلاوات: '+e.message,'error'));if(b.dataset.tab==='messagesModerationPanel')loadModerationMessages().catch(e=>notice(e.message,'error'));if(b.dataset.tab==='quranManagementPanel')loadQuranAdmin().catch(e=>notice('تعذر تحميل إدارة القرآن: '+e.message,'error'));if(b.dataset.tab==='phase4Panel')loadPhase4().then(loadPhase4Donations).catch(e=>notice('تعذر تحميل تقارير المرحلة الرابعة: '+e.message,'error'));if(b.dataset.tab==='phase5Panel')loadPhase5().catch(e=>notice('تعذر تحميل المرحلة الخامسة: '+e.message,'error'));}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
+ const target=$(b.dataset.tab);
+ if(!target){notice('القسم المطلوب غير موجود في الصفحة.','error');return;}
+ target.classList.add('active');
+ loadAdminPanel(b.dataset.tab).catch(e=>notice('تعذر تحميل القسم: '+e.message,'error'));
+}));
 $('membersTable').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.profile)await memberProfile(b.dataset.profile);if(b.dataset.verify){await rpc('admin_set_member_verified',{p_user_id:b.dataset.verify,p_value:b.dataset.value==='true'});notice('تم تحديث التوثيق');await Promise.all([loadMembers($('memberSearch').value),loadStats()]);}if(b.dataset.suspend){if(!confirm('تأكيد تغيير حالة الحساب؟'))return;await rpc('admin_set_member_suspended',{p_user_id:b.dataset.suspend,p_value:b.dataset.value==='true'});notice('تم تحديث حالة الحساب');await loadMembers($('memberSearch').value);}}catch(x){notice(x.message,'error');}});
 $('reportsPanel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.profile)await memberProfile(b.dataset.profile);if(b.dataset.report){await rpc('admin_update_report',{p_report_id:Number(b.dataset.report),p_status:b.dataset.status});notice('تم تحديث البلاغ');await Promise.all([loadReports(),loadStats()]);}}catch(x){notice(x.message,'error');}});
 $('searchBtn').onclick=()=>loadMembers($('memberSearch').value).catch(e=>notice(e.message,'error'));$('memberSearch').onkeydown=e=>{if(e.key==='Enter')$('searchBtn').click()};$('activitySearchBtn').onclick=()=>loadActivity($('activitySearch').value).catch(e=>notice(e.message,'error'));
@@ -275,7 +311,7 @@ db.auth.onAuthStateChange((event,session)=>{
  }
 });
 start();
-setInterval(()=>{if($('dashboard').style.display!=='none')loadLiveVisitors().catch(()=>{});},10000);
+setInterval(()=>{if($('dashboard').style.display!=='none'&&document.querySelector('[data-tab="visitorsPanel"]')?.classList.contains('active'))loadLiveVisitors().catch(()=>{});},30000);
 })();
 </script><script src="site-theme.js"></script>
 </body></html>
