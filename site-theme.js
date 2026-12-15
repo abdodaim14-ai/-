@@ -137,12 +137,22 @@ function installPublicExperience(db){
 
     #daaMaintenanceScreen .story-visual{width:min(100%,470px);margin:0 auto 12px;padding:4px 12px;border-radius:22px;background:linear-gradient(180deg,#d6b65d0d,#173e301c);border:1px solid #d6b65d22;overflow:hidden}
     #daaMaintenanceScreen .story-visual svg{display:block;width:100%;height:auto;max-height:170px}
-    #daaMaintenanceScreen .qperson{transform-origin:280px 105px;animation:qPerson 3.6s ease-in-out infinite}
-    #daaMaintenanceScreen .qbook{transform-origin:280px 140px;animation:qBook 4s ease-in-out infinite}
-    #daaMaintenanceScreen .qmic{animation:qMic 2.8s ease-in-out infinite}
-    @keyframes qPerson{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-2deg)}}
-    @keyframes qBook{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-    @keyframes qMic{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+    #daaMaintenanceScreen .tech-body{transform-origin:280px 100px;animation:techBob 3.4s ease-in-out infinite}
+    #daaMaintenanceScreen .tech-arm{transform-origin:305px 105px;animation:techWork 2.2s ease-in-out infinite}
+    #daaMaintenanceScreen .tech-wrench{transform-origin:370px 85px;animation:techWrench 2.2s ease-in-out infinite}
+    #daaMaintenanceScreen .tech-gear{transform-origin:430px 105px;animation:techGear 12s linear infinite}
+    #daaMaintenanceScreen .tech-screen{animation:techScreen 2.8s ease-in-out infinite}
+    #daaMaintenanceScreen .tech-spark{transform-origin:center;animation:techSpark 1.7s ease-in-out infinite}
+    #daaMaintenanceScreen .tech-spark.delay{animation-delay:-.8s}
+    @keyframes techBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes techWork{0%,100%{transform:rotate(0)}45%{transform:rotate(-13deg)}70%{transform:rotate(5deg)}}
+    @keyframes techWrench{0%,100%{transform:rotate(-8deg)}48%{transform:rotate(16deg)}70%{transform:rotate(-3deg)}}
+    @keyframes techGear{to{transform:rotate(360deg)}}
+    @keyframes techScreen{0%,100%{opacity:.65}50%{opacity:1}}
+    @keyframes techSpark{0%,100%{opacity:.15;transform:scale(.65)}45%{opacity:1;transform:scale(1.15)}}
+    #daaMaintenanceScreen .work-steps{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:15px auto 0}
+    #daaMaintenanceScreen .work-steps span{padding:6px 11px;border:1px solid #d6b65d30;border-radius:999px;background:#d6b65d0d;color:#e6d29c;font-size:11px}
+    #daaMaintenanceScreen .work-steps i{margin-left:5px;color:#e8ca7c}
     #daaMaintenanceScreen .brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 14px}
     #daaMaintenanceScreen .brand img{width:clamp(76px,18vw,112px);height:clamp(76px,18vw,112px);object-fit:contain;border-radius:50%;padding:5px;border:1px solid #e3c66e;background:radial-gradient(circle,#fff 0%,#f7edce 66%,#c9a64a 100%);box-shadow:0 0 0 7px #d8b65b15,0 0 36px #d6b65d45;animation:daaLogo 4s ease-in-out infinite}
     #daaMaintenanceScreen .brand-copy{text-align:right}
@@ -179,17 +189,17 @@ function installPublicExperience(db){
     const brandName=document.createElement('strong');brandName.textContent='داعم المواهب للقرآن الكريم';
     const brandTag=document.createElement('small');brandTag.textContent='تلاوةٌ تُرتّل، وأثرٌ يبقى';
     brandCopy.append(brandName,brandTag);brand.append(logo,brandCopy);
-    const eyebrow=document.createElement('div');eyebrow.className='eyebrow';const pulse=document.createElement('span');pulse.className='pulse';const eyebrowText=document.createElement('span');eyebrowText.textContent='نعمل على تطوير المنصة';eyebrow.append(pulse,eyebrowText);
-    const title=document.createElement('h1');title.textContent='راجعين لكم بتجربة أجمل';
-    const message=document.createElement('p');message.className='lead';message.textContent=data.maintenance_message||'المنصة في وضع الصيانة والتطوير حاليًا. بنشتغل على تحسين تجربتكم وتقديم خدمة تليق بأهل القرآن.';
-    const storyVisual=document.createElement('div');storyVisual.className='story-visual';storyVisual.innerHTML="<svg viewBox=\"0 0 560 210\" role=\"img\" aria-label=\"مشهد توضيحي لشخصية كرتونية تقرأ القرآن بجوار ميكروفون\"><defs><linearGradient id=\"qgold\" x1=\"0\" x2=\"1\"><stop stop-color=\"#f7e2a1\"/><stop offset=\"1\" stop-color=\"#c99c3c\"/></linearGradient><filter id=\"qglow\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><ellipse cx=\"280\" cy=\"188\" rx=\"210\" ry=\"12\" fill=\"#d6b65d\" opacity=\".13\"/><circle cx=\"280\" cy=\"84\" r=\"74\" fill=\"#d6b65d\" opacity=\".08\" filter=\"url(#qglow)\"/><g class=\"qbook\"><path d=\"M215 112 Q249 94 280 112 Q311 94 345 112 L345 166 Q310 148 280 166 Q250 148 215 166Z\" fill=\"#173e30\" stroke=\"url(#qgold)\" stroke-width=\"3\"/><path d=\"M280 112V166\" stroke=\"#e8cf8c\" stroke-width=\"2\"/><path d=\"M228 125q25-9 42 0m-42 11q25-9 42 0m62-11q-25-9-42 0m42 11q-25-9-42 0\" fill=\"none\" stroke=\"#e8cf8c\" stroke-width=\"2\" opacity=\".8\"/></g><g class=\"qperson\" stroke=\"url(#qgold)\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"><circle cx=\"280\" cy=\"45\" r=\"17\" fill=\"#e6c779\" stroke=\"none\"/><path d=\"M280 65V105M280 78L248 94M280 78L310 91M280 105L258 145M280 105L302 145\"/></g><g class=\"qmic\" stroke=\"#e8cf8c\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M402 55v62m-18-42a18 18 0 0 0 36 0V55a18 18 0 0 0-36 0v20Zm-9 0a27 27 0 0 0 54 0m-27 27v20m-17 0h34\"/></g><g fill=\"#e9d18d\" font-size=\"19\"><text x=\"100\" y=\"65\">✦</text><text x=\"450\" y=\"140\">۞</text><text x=\"155\" y=\"150\">♫</text></g><path d=\"M280 14v-8m-34 20-6-7m74 7 6-7\" stroke=\"#e9d18d\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></svg>";
+    const eyebrow=document.createElement('div');eyebrow.className='eyebrow';const pulse=document.createElement('span');pulse.className='pulse';const eyebrowText=document.createElement('span');eyebrowText.textContent='فريق الصيانة شغّال دلوقتي';eyebrow.append(pulse,eyebrowText);
+    const title=document.createElement('h1');title.textContent='بنصلّح ونجهّز المنصة ليك';
+    const message=document.createElement('p');message.className='lead';message.textContent=data.maintenance_message||'موقعنا واخد استراحة صيانة قصيرة. الفني بتاعنا بيكشف على الأعطال، ويظبط التفاصيل، ويختبر كل حاجة قبل ما نفتح لكم من جديد.';
+    const storyVisual=document.createElement('div');storyVisual.className='story-visual';storyVisual.setAttribute('aria-label','شخصية فني صيانة كرتونية تصلّح جهازًا وتفحص الموقع');storyVisual.innerHTML="<svg viewBox=\"0 0 560 210\" role=\"img\" aria-label=\"فني صيانة كرتوني يعمل على إصلاح شاشة الموقع\"><defs><linearGradient id=\"qgold\" x1=\"0\" x2=\"1\"><stop stop-color=\"#ffe8a0\"/><stop offset=\"1\" stop-color=\"#c99c3c\"/></linearGradient><linearGradient id=\"screenGlow\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#245d48\"/><stop offset=\"1\" stop-color=\"#101e1b\"/></linearGradient><filter id=\"qglow\"><feGaussianBlur stdDeviation=\"6\"/></filter></defs><ellipse cx=\"286\" cy=\"188\" rx=\"220\" ry=\"12\" fill=\"#d6b65d\" opacity=\".14\"/><circle cx=\"286\" cy=\"94\" r=\"94\" fill=\"#d6b65d\" opacity=\".08\" filter=\"url(#qglow)\"/><g class=\"tech-screen\"><rect x=\"355\" y=\"48\" width=\"142\" height=\"102\" rx=\"12\" fill=\"url(#screenGlow)\" stroke=\"#e8cf8c\" stroke-width=\"3\"/><rect x=\"366\" y=\"59\" width=\"120\" height=\"78\" rx=\"5\" fill=\"#08120f\" stroke=\"#66866c\"/><path d=\"M380 82h50m-50 13h83m-83 13h64\" stroke=\"#d6b65d\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".75\"/><path d=\"M411 151v12m-28 0h56\" stroke=\"#e8cf8c\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g class=\"tech-gear\" fill=\"none\" stroke=\"#f0d58e\" stroke-width=\"4\"><circle cx=\"430\" cy=\"105\" r=\"13\"/><circle cx=\"430\" cy=\"105\" r=\"5\"/><path d=\"M430 84v-8m0 58v-8m21-21h8m-58 0h8m36-15 6-6m-42 42 6-6m30 0 6 6m-42-42 6 6\" stroke-linecap=\"round\"/></g><g class=\"tech-body\" stroke=\"url(#qgold)\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M278 84v62m0-39-30 26m30-26 32 0m-32 39-22 28m22-28 23 28\"/><circle cx=\"278\" cy=\"55\" r=\"19\" fill=\"#e6c779\" stroke=\"none\"/><path d=\"M253 48q25-29 50 0l-5 7h-40Z\" fill=\"#d8ad4e\" stroke=\"#f7e2a1\" stroke-width=\"3\"/><path d=\"M250 55h56\" stroke=\"#f7e2a1\" stroke-width=\"4\"/></g><g class=\"tech-arm\" stroke=\"url(#qgold)\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M306 107l43-20\"/></g><g class=\"tech-wrench\" stroke=\"#f5df9a\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M347 89l25-27m-26 27 13 12m-12-12-12-13\"/><circle cx=\"373\" cy=\"61\" r=\"8\"/></g><g class=\"tech-spark\" fill=\"#ffe9a8\"><path d=\"M340 58l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z\"/></g><g class=\"tech-spark delay\" fill=\"#ffe9a8\"><path d=\"M326 125l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g><g fill=\"#e9d18d\" font-size=\"19\"><text x=\"91\" y=\"68\">✦</text><text x=\"175\" y=\"126\">✧</text><text x=\"506\" y=\"35\">✦</text></g><path d=\"M220 181h286\" stroke=\"#d6b65d\" stroke-width=\"2\" opacity=\".25\"/></svg>";
     inner.append(brand,storyVisual,eyebrow,title,message);
     if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
     const divider=document.createElement('div');divider.className='divider';
-    const dua=document.createElement('p');dua.className='dua';dua.textContent='شكرًا لصبركم وثقتكم… نسأل الله أن يجعل هذا العمل خالصًا لوجهه الكريم.';
-    const storyLink=document.createElement('a');storyLink.className='story-link';storyLink.href='story.html';storyLink.textContent='اعرف حكاية داعم المواهب';
+    const dua=document.createElement('p');dua.className='dua';dua.textContent='بنراجع ونختبر كل حاجة علشان ترجع تتصفح الموقع براحة. شكرًا إنك مستنينا ❤️';
+    const steps=document.createElement('div');steps.className='work-steps';steps.innerHTML='<span><i class="bi bi-search"></i>فحص</span><span><i class="bi bi-wrench-adjustable"></i>إصلاح</span><span><i class="bi bi-check2-circle"></i>اختبار</span>';
     const progress=document.createElement('div');progress.className='progress';const bar=document.createElement('span');progress.appendChild(bar);
-    inner.append(divider,dua,storyLink,progress);overlay.append(glow,glowTwo,inner);
+    inner.append(divider,dua,steps,progress);overlay.append(glow,glowTwo,inner);
     document.documentElement.classList.add('daa-maintenance-active');document.body.appendChild(overlay);
     return;
    }
