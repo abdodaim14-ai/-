@@ -1983,7 +1983,7 @@
     }
 
     function lookupTrackingRequest(requestId, target) {
-        const endpoint = 'https://script.google.com/macros/s/AKfycbwFbwdF7H-QwUZaYrLSxnLq4UnC8cVLgfVLG-KNgESFR2Ik6e-vEsoTYcdNOOu_ku0hBQ/exec';
+        const endpoint = 'https://script.google.com/macros/s/AKfycby0DcYL4U0rOq-CL-RYqfmY8jkOVolFalyF8eH4Qv2jYX71fEieQZYpBxvuPXTn4Mlwpw/exec';
         return new Promise((resolve, reject) => {
           const callbackName = '__daaTrack_' + Date.now() + '_' + Math.random().toString(36).slice(2);
           const script = document.createElement('script');
@@ -2001,30 +2001,39 @@
         });
     }
 
+    let homepageTrackTimer=null,homepageTrackId='',homepageTrackSignature='';
+    function renderHomepageTracking(data){
+      const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const result=document.getElementById('publicTrackingResult');
+      result.innerHTML = '<strong>طلب القارئ: ' + safe(data.name) + '</strong>' +
+        '<div>رقم الطلب: <b class="request-id-value">' + safe(data.requestId) + '</b></div>' +
+        '<div>السورة: ' + safe(data.surah) + '</div>' +
+        '<div class="tracking-status">' + safe(data.status || 'تم استلام الطلب') + '</div>' +
+        (data.reason ? '<p>ملاحظة الإدارة: ' + safe(data.reason) + '</p>' : '') +
+        '<small>تاريخ التسجيل: ' + safe(data.date || '—') + '</small>' +
+        '<small style="display:block;margin-top:8px;color:var(--text-gold)">يتم تحديث حالة الطلب تلقائيًا دون الحاجة لإعادة تحميل الصفحة.</small>' +
+        (data.canReplace ? '<p><a href="track.html?id=' + encodeURIComponent(data.requestId) + '" style="color:var(--text-gold)">استبدال الصورة أو التسجيل من صفحة التتبع</a></p>' : '');
+    }
+    async function refreshHomepageTracking(silent){
+      if(!homepageTrackId)return;
+      try{
+        const data=await lookupTrackingRequest(homepageTrackId);
+        if(!data||!data.found){if(!silent)document.getElementById('publicTrackingResult').textContent='لم نعثر على طلب بهذا الرقم. راجع الرقم وحاول مرة أخرى.';return;}
+        const signature=JSON.stringify({status:data.status,updatedAt:data.updatedAt,history:data.history,reason:data.reason,publicNote:data.publicNote,scheduledAt:data.scheduledAt,publishedUrl:data.publishedUrl});
+        if(signature!==homepageTrackSignature){homepageTrackSignature=signature;renderHomepageTracking(data);}
+      }catch(error){if(!silent)document.getElementById('publicTrackingResult').textContent=error.message||'تعذر جلب حالة الطلب.';}
+    }
     document.getElementById('publicTrackingForm')?.addEventListener('submit', async function(event) {
       event.preventDefault();
       const input = document.getElementById('trackingRequestId');
       const result = document.getElementById('publicTrackingResult');
-      const id = input.value.trim();
+      homepageTrackId=input.value.trim();
+      homepageTrackSignature='';
       result.classList.add('show');
-      result.textContent = 'جاري البحث عن الطلب...';
-      try {
-        const data = await lookupTrackingRequest(id);
-        if (!data || !data.found) {
-          result.textContent = 'لم نعثر على طلب بهذا الرقم. راجع الرقم وحاول مرة أخرى.';
-          return;
-        }
-        const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        result.innerHTML = '<strong>طلب القارئ: ' + safe(data.name) + '</strong>' +
-          '<div>رقم الطلب: <b class="request-id-value">' + safe(data.requestId) + '</b></div>' +
-          '<div>السورة: ' + safe(data.surah) + '</div>' +
-          '<div class="tracking-status">' + safe(data.status || 'تم استلام الطلب') + '</div>' +
-          (data.reason ? '<p>ملاحظة الإدارة: ' + safe(data.reason) + '</p>' : '') +
-          '<small>تاريخ التسجيل: ' + safe(data.date || '—') + '</small>' +
-          (data.canReplace ? '<p><a href="track.html?id=' + encodeURIComponent(data.requestId) + '" style="color:var(--text-gold)">استبدال الصورة أو التسجيل من صفحة التتبع</a></p>' : '');
-      } catch (error) {
-        result.textContent = error.message || 'تعذر جلب حالة الطلب.';
-      }
+      result.textContent='جاري البحث عن الطلب...';
+      if(homepageTrackTimer)clearInterval(homepageTrackTimer);
+      await refreshHomepageTracking(false);
+      homepageTrackTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshHomepageTracking(true);},5000);
     });
 
     document.getElementById('talentForm').onsubmit = async function(e) {
@@ -2057,7 +2066,7 @@
         updateContent(); const contentInt = setInterval(updateContent, 4000);
 
         try {
-            const scriptURL = 'https://script.google.com/macros/s/AKfycbwFbwdF7H-QwUZaYrLSxnLq4UnC8cVLgfVLG-KNgESFR2Ik6e-vEsoTYcdNOOu_ku0hBQ/exec';
+            const scriptURL = 'https://script.google.com/macros/s/AKfycby0DcYL4U0rOq-CL-RYqfmY8jkOVolFalyF8eH4Qv2jYX71fEieQZYpBxvuPXTn4Mlwpw/exec';
             const photoBase64 = await toBase64(document.getElementById('imgIn').files[0]);
             const audioBase64 = await toBase64(document.getElementById('fileIn').files[0]);
             
