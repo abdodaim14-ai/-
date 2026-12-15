@@ -131,7 +131,16 @@ function installPublicExperience(db){
     #daaMaintenanceScreen .glow{position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;background:#c9a64a22;filter:blur(75px);top:8%;right:8%;animation:daaFloat 7s ease-in-out infinite alternate}
     #daaMaintenanceScreen .glow.two{top:auto;right:auto;bottom:4%;left:5%;background:#477d6328;animation-delay:-3s}
     #daaMaintenanceScreen .inner{position:relative;width:min(100%,650px);max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(24px,5vw,48px);border:1px solid #d6b65d77;border-radius:30px;background:linear-gradient(145deg,#17221feF,#0b1116f5 68%);box-shadow:0 28px 100px #000b,inset 0 1px #ffffff12;backdrop-filter:blur(16px);animation:daaEnter .8s cubic-bezier(.2,.8,.2,1) both}
-    #daaMaintenanceScreen .brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 20px}
+
+    #daaMaintenanceScreen .story-visual{width:min(100%,470px);margin:0 auto 12px;padding:4px 12px;border-radius:22px;background:linear-gradient(180deg,#d6b65d0d,#173e301c);border:1px solid #d6b65d22;overflow:hidden}
+    #daaMaintenanceScreen .story-visual svg{display:block;width:100%;height:auto;max-height:170px}
+    #daaMaintenanceScreen .qperson{transform-origin:280px 105px;animation:qPerson 3.6s ease-in-out infinite}
+    #daaMaintenanceScreen .qbook{transform-origin:280px 140px;animation:qBook 4s ease-in-out infinite}
+    #daaMaintenanceScreen .qmic{animation:qMic 2.8s ease-in-out infinite}
+    @keyframes qPerson{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-2deg)}}
+    @keyframes qBook{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+    @keyframes qMic{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+    #daaMaintenanceScreen .brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 14px}
     #daaMaintenanceScreen .brand img{width:clamp(76px,18vw,112px);height:clamp(76px,18vw,112px);object-fit:contain;border-radius:50%;padding:5px;border:1px solid #e3c66e;background:radial-gradient(circle,#fff 0%,#f7edce 66%,#c9a64a 100%);box-shadow:0 0 0 7px #d8b65b15,0 0 36px #d6b65d45;animation:daaLogo 4s ease-in-out infinite}
     #daaMaintenanceScreen .brand-copy{text-align:right}
     #daaMaintenanceScreen .brand-copy strong{display:block;color:#f3d98e;font-size:clamp(16px,3vw,21px);letter-spacing:.2px}
@@ -168,7 +177,8 @@ function installPublicExperience(db){
     const eyebrow=document.createElement('div');eyebrow.className='eyebrow';const pulse=document.createElement('span');pulse.className='pulse';const eyebrowText=document.createElement('span');eyebrowText.textContent='نعمل على تطوير المنصة';eyebrow.append(pulse,eyebrowText);
     const title=document.createElement('h1');title.textContent='راجعين لكم بتجربة أجمل';
     const message=document.createElement('p');message.className='lead';message.textContent=data.maintenance_message||'المنصة في وضع الصيانة والتطوير حاليًا. بنشتغل على تحسين تجربتكم وتقديم خدمة تليق بأهل القرآن.';
-    inner.append(brand,eyebrow,title,message);
+    const storyVisual=document.createElement('div');storyVisual.className='story-visual';storyVisual.innerHTML="<svg viewBox=\"0 0 560 210\" role=\"img\" aria-label=\"مشهد توضيحي لشخصية كرتونية تقرأ القرآن بجوار ميكروفون\"><defs><linearGradient id=\"qgold\" x1=\"0\" x2=\"1\"><stop stop-color=\"#f7e2a1\"/><stop offset=\"1\" stop-color=\"#c99c3c\"/></linearGradient><filter id=\"qglow\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><ellipse cx=\"280\" cy=\"188\" rx=\"210\" ry=\"12\" fill=\"#d6b65d\" opacity=\".13\"/><circle cx=\"280\" cy=\"84\" r=\"74\" fill=\"#d6b65d\" opacity=\".08\" filter=\"url(#qglow)\"/><g class=\"qbook\"><path d=\"M215 112 Q249 94 280 112 Q311 94 345 112 L345 166 Q310 148 280 166 Q250 148 215 166Z\" fill=\"#173e30\" stroke=\"url(#qgold)\" stroke-width=\"3\"/><path d=\"M280 112V166\" stroke=\"#e8cf8c\" stroke-width=\"2\"/><path d=\"M228 125q25-9 42 0m-42 11q25-9 42 0m62-11q-25-9-42 0m42 11q-25-9-42 0\" fill=\"none\" stroke=\"#e8cf8c\" stroke-width=\"2\" opacity=\".8\"/></g><g class=\"qperson\" stroke=\"url(#qgold)\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"><circle cx=\"280\" cy=\"45\" r=\"17\" fill=\"#e6c779\" stroke=\"none\"/><path d=\"M280 65V105M280 78L248 94M280 78L310 91M280 105L258 145M280 105L302 145\"/></g><g class=\"qmic\" stroke=\"#e8cf8c\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M402 55v62m-18-42a18 18 0 0 0 36 0V55a18 18 0 0 0-36 0v20Zm-9 0a27 27 0 0 0 54 0m-27 27v20m-17 0h34\"/></g><g fill=\"#e9d18d\" font-size=\"19\"><text x=\"100\" y=\"65\">✦</text><text x=\"450\" y=\"140\">۞</text><text x=\"155\" y=\"150\">♫</text></g><path d=\"M280 14v-8m-34 20-6-7m74 7 6-7\" stroke=\"#e9d18d\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></svg>";
+    inner.append(brand,storyVisual,eyebrow,title,message);
     if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
     const divider=document.createElement('div');divider.className='divider';
     const dua=document.createElement('p');dua.className='dua';dua.textContent='شكرًا لصبركم وثقتكم… نسأل الله أن يجعل هذا العمل خالصًا لوجهه الكريم.';
