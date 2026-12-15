@@ -98,7 +98,7 @@ function installSupportWidget(db){
 }
 
 function installPublicExperience(db){
- const adminPage=/\\/admin\\.html$/i.test(location.pathname);
+ const adminPage=location.pathname.toLowerCase().endsWith('/admin.html');
  const welcome=async()=>{
   if(adminPage)return;
   try{
