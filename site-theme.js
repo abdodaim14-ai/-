@@ -98,7 +98,10 @@ function installSupportWidget(db){
 }
 
 function installPublicExperience(db){
- const adminPage=location.pathname.toLowerCase().endsWith('/admin.html');
+ const currentPath=location.pathname.toLowerCase();
+ const adminPage=currentPath.endsWith('/admin.html');
+ const storyPage=currentPath.endsWith('/story.html');
+ const maintenanceExempt=adminPage||storyPage;
  const welcome=async()=>{
   if(adminPage)return;
   try{
@@ -118,7 +121,7 @@ function installPublicExperience(db){
    toast.append(title,msg);document.body.appendChild(toast);requestAnimationFrame(()=>toast.classList.add('show'));setTimeout(()=>{toast.classList.remove('show');setTimeout(()=>toast.remove(),350);},7000);
   }catch(error){console.warn('Welcome message unavailable:',error?.message||error);}
  };
- if(!adminPage){
+ if(!maintenanceExempt){
   db.rpc('get_public_maintenance_status').then(async({data,error})=>{
    if(error||!data){console.warn('Maintenance status unavailable:',error?.message||'');await welcome();return;}
    if(data.maintenance_enabled&&!data.is_admin){
@@ -189,7 +192,7 @@ function installPublicExperience(db){
    }
    await welcome();
   }).catch(async error=>{console.warn('Public experience setup:',error?.message||error);await welcome();});
- }
+ }else if(storyPage){welcome();}
 }
 function start(){
  if(!window.supabase?.createClient){
