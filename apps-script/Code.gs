@@ -287,8 +287,9 @@ function daaPublicMediaUrl_(url, kind) {
       }
       cache.put(cacheKey, "1", 21600);
     } catch (error) {
-    Logger.log("تعذر التحقق من صلاحية ملف Drive " + match[0] + ": " + error);
-    return "";
+      Logger.log("تعذر التحقق من صلاحية ملف Drive " + match[0] + ": " + error);
+      return "";
+    }
   }
   // Use browser-view URLs: Drive's download endpoint is not a reliable HTML5 audio stream.
   return kind === "image"
