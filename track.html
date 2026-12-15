@@ -34,6 +34,10 @@ form.search{display:flex;gap:10px;margin-top:22px}.search input{flex:1}
 <h1><i class="bi bi-search"></i> تتبع طلب التلاوة</h1>
 <p>افتح رابط متابعة الطلب الذي استلمته بعد التسجيل، وستظهر حالته تلقائيًا. ويمكنك إدخال رقم طلب قديم يدويًا إذا لم يكن معك رابطه.</p>
 <form class="search" id="trackForm"><input id="requestId" maxlength="40" required placeholder="DAA-2026-XXXXXXXXXXXX" aria-label="رقم الطلب"><button type="submit">عرض حالة الطلب</button></form>
+<div class="item" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#d4af370c">
+ <button id="enableRequestPushBtn" type="button" style="width:100%;padding:12px;border:1px solid var(--gold);border-radius:12px;background:linear-gradient(135deg,#ffe8a0,#c99b38);color:#17120a;font:inherit;font-weight:800;cursor:pointer"><i class="bi bi-bell-fill"></i> فعّل إشعارات مراحل طلبك</button>
+ <div id="requestPushStatus" class="small" role="status" aria-live="polite" style="margin-top:8px">فعّل الإشعارات مرة واحدة علشان يوصلك تنبيه باسمك كل ما طلبك ينتقل لمرحلة جديدة.</div>
+</div>
 <div id="result" aria-live="polite"></div>
 <section id="replacePanel">
 <h2>استبدال الملفات وإعادة التقديم</h2><p>اكتب رقم الهاتف المسجل في الطلب، وبعدها اختار الملف الجديد اللي عايز تستبدله. اترك الملف اللي مش محتاج تغييره من غير اختيار.</p>
@@ -110,6 +114,45 @@ function readFile(file){return new Promise((resolve,reject)=>{const r=new FileRe
 document.getElementById('replaceForm').addEventListener('submit',async e=>{e.preventDefault();const photo=document.getElementById('replacePhoto').files[0],audio=document.getElementById('replaceAudio').files[0],phone=document.getElementById('replacePhone').value.trim(),id=document.getElementById('requestId').value.trim(),status=document.getElementById('replaceStatus'),button=document.getElementById('replaceSubmit');if(!photo&&!audio){status.textContent='اختار صورة أو تسجيل جديد على الأقل.';return;}if(photo&&photo.size>5*1024*1024){status.textContent='الصورة أكبر من 5 ميجابايت.';return;}if(audio&&audio.size>15*1024*1024){status.textContent='التسجيل أكبر من 15 ميجابايت.';return;}try{button.disabled=true;status.textContent='جاري رفع الملفات وإعادة تقديم الطلب...';const payload=new URLSearchParams({action:'replace',RequestId:id,Phone:phone});if(photo){payload.set('photoData',await readFile(photo));payload.set('photoMime',photo.type||'image/jpeg');}if(audio){payload.set('audioData',await readFile(audio));payload.set('audioMime',audio.type||'audio/mpeg');}await fetch(endpoint,{method:'POST',mode:'no-cors',body:payload});await new Promise(r=>setTimeout(r,2200));const verified=await jsonp({track:id});if(!verified.found||verified.status!=='إعادة التقديم - قيد المراجعة'){throw new Error('لم يؤكد الخادم حفظ الملفات. لم يتم اعتبار الطلب ناجحًا؛ راجع رقم الهاتف وحجم الملف ثم حاول مرة أخرى.');}await lookup(id);status.textContent='تم تأكيد إعادة تقديم الطلب بنجاح.';e.target.reset();}catch(err){status.textContent=err.message||'تعذر إرسال الملفات.';}finally{button.disabled=false;}});
 const params=new URLSearchParams(location.search);if(params.get('id')){document.getElementById('requestId').value=params.get('id');document.getElementById('trackForm').hidden=true;document.getElementById('trackForm').requestSubmit();}
 if(params.get('id')){startTrackSync(params.get('id'));}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+ const button=document.getElementById('enableRequestPushBtn');
+ const status=document.getElementById('requestPushStatus');
+ const SUPABASE_URL='https://xkraqrjkimkdawlazjyl.supabase.co';
+ const SUPABASE_KEY='sb_publishable_QXPRwlQsN2-5a-hy5ejKJA_2tmf7MJr';
+ const VAPID_PUBLIC_KEY='BHsCrTZbJwI_VacQtKbrmzs619WzlQN__RQq691zwdfLFPDgGnh5st6MsCgqjl5XhZciGk_sJBf4olJJeTNaykE';
+ function decodeKey(value){
+  const pad='='.repeat((4-value.length%4)%4);
+  const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)));
+ }
+ button?.addEventListener('click',async()=>{
+  const old=button.innerHTML;button.disabled=true;status.textContent='جاري تجهيز إشعارات الطلب...';
+  try{
+   if(!window.supabase?.createClient)throw new Error('خدمة الحسابات لسه بتحمّل. انتظر لحظة وحاول تاني.');
+   if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('المتصفح على الجهاز ده لا يدعم إشعارات الويب.');
+   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+   const {data:{session},error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session){status.innerHTML='لازم تسجل الدخول الأول لتفعيل التنبيهات. <a href="./#accountPanel" style="color:var(--gold-light)">تسجيل الدخول</a>';return;}
+   if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.');
+   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(permission!=='granted')throw new Error('لم يتم السماح بالإشعارات.');
+   const registration=await navigator.serviceWorker.register('/-/community-push/sw.js',{scope:'/-/community-push/'});
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(VAPID_PUBLIC_KEY)});
+   const keys=subscription.toJSON().keys||{};
+   if(!subscription.endpoint||!keys.p256dh||!keys.auth)throw new Error('بيانات اشتراك الإشعارات غير مكتملة.');
+   const {error:saveError}=await db.from('user_push_subscriptions').upsert({user_id:session.user.id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth_key:keys.auth,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+   if(saveError)throw saveError;
+   button.innerHTML='<i class="bi bi-bell-fill"></i> إشعارات طلبك مفعّلة';
+   status.textContent='تمام! هيوصلك إشعار على الجهاز كل ما حالة طلبك تتغير، بشرط السماح بإشعارات المتصفح.';
+  }catch(error){status.textContent='تعذر تفعيل الإشعارات: '+(error.message||'خطأ غير معروف');button.innerHTML=old;}
+  finally{button.disabled=false;}
+ });
+})();
 </script>
 <script src="site-theme.js?v=20261214-16"></script>
 <script src="site-luxury.js?v=20261214-14"></script>
