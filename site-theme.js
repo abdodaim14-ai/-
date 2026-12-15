@@ -155,6 +155,8 @@ function installPublicExperience(db){
     #daaMaintenanceScreen .sub{color:#d8c58f;font-size:14px;line-height:1.9;margin:14px auto 0;max-width:520px}
     #daaMaintenanceScreen .divider{height:1px;width:min(100%,330px);margin:24px auto 17px;background:linear-gradient(90deg,transparent,#c8a64e99,transparent)}
     #daaMaintenanceScreen .dua{color:#d8dfd4;font-size:13px;line-height:1.9}
+    #daaMaintenanceScreen .story-link{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;padding:9px 16px;border:1px solid #d6b65d88;border-radius:999px;background:#d6b65d12;color:#f1d995;text-decoration:none;font-size:13px;transition:background .2s,transform .2s}
+    #daaMaintenanceScreen .story-link:hover{background:#d6b65d25;transform:translateY(-2px)}
     #daaMaintenanceScreen .progress{width:min(100%,250px);height:4px;margin:21px auto 0;border-radius:9px;overflow:hidden;background:#ffffff15}
     #daaMaintenanceScreen .progress span{display:block;width:35%;height:100%;border-radius:9px;background:linear-gradient(90deg,#9d7c34,#f4dc91,#9d7c34);animation:daaProgress 2.4s ease-in-out infinite}
     @keyframes daaEnter{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -185,8 +187,9 @@ function installPublicExperience(db){
     if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
     const divider=document.createElement('div');divider.className='divider';
     const dua=document.createElement('p');dua.className='dua';dua.textContent='شكرًا لصبركم وثقتكم… نسأل الله أن يجعل هذا العمل خالصًا لوجهه الكريم.';
+    const storyLink=document.createElement('a');storyLink.className='story-link';storyLink.href='story.html';storyLink.textContent='اعرف حكاية داعم المواهب';
     const progress=document.createElement('div');progress.className='progress';const bar=document.createElement('span');progress.appendChild(bar);
-    inner.append(divider,dua,progress);overlay.append(glow,glowTwo,inner);
+    inner.append(divider,dua,storyLink,progress);overlay.append(glow,glowTwo,inner);
     document.documentElement.classList.add('daa-maintenance-active');document.body.appendChild(overlay);
     return;
    }
