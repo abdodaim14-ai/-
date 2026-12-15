@@ -179,17 +179,32 @@ async function sendRequestStatusNotification(saved,status,note,scheduledAt,publi
  const userId=String(saved?.userId||'').trim();
  if(!userId)return false;
  const requestId=String(saved.requestId||'');
+ const name=String(saved.name||'').trim();
+ const greeting=name?'يا '+name+'، ':'';
  const trackingUrl='https://abdodaim14-ai.github.io/-/track.html?id='+encodeURIComponent(requestId);
- let body;
- if(status==='مرفوض'||status==='مطلوب تعديل'){
-  body='طلب التلاوة رقم '+requestId+' يحتاج إلى تعديل. السبب: '+(note||'يرجى مراجعة الملفات')+' افتح صفحة التتبع لاستبدال الصورة أو التسجيل: '+trackingUrl;
- }else if(status==='تم قبول الطلب'){
-  body='تم قبول طلب التلاوة رقم '+requestId+'، شكرًا لمشاركتك. تابع صفحة التتبع: '+trackingUrl;
- }else{
-  body='تم تحديث حالة طلب التلاوة رقم '+requestId+' إلى: '+status+'. '+(status==='تم تحديد موعد النشر'&&scheduledAt?'موعد النشر: '+scheduledAt+'. ':'')+trackingUrl;
- }
- const {data,error}=await db.rpc('admin_send_notification',{p_target_user_id:userId,p_title:'تحديث طلب التلاوة',p_body:body});
+ const stageMessages={
+  'تم استلام الطلب':'استلمنا طلب تلاوتك بنجاح، وبدأت رحلتنا مع كلام الله. شكرًا لثقتك في داعم المواهب.',
+  'تم قبول الطلب':'تم قبول طلبك، ودي أول خطوة جميلة في طريق وصول تلاوتك للناس. ربنا يبارك في صوتك وإخلاصك.',
+  'جاري تجهيز التلاوة':'بدأنا تجهيز تلاوتك. خليك فاكر إن كل خطوة بتتعمل بإتقان هي أمانة لخدمة كتاب الله.',
+  'جاري المونتاج والهندسة الصوتية':'تلاوتك دلوقتي في مرحلة المونتاج والهندسة الصوتية. قربنا نطلعها بأفضل صورة تليق بكلام ربنا.',
+  'تم تحديد موعد النشر':'اتحدد موعد نشر تلاوتك'+(scheduledAt?' يوم '+scheduledAt:'')+'. استعد تشارك الخير، وربنا يجعلها في ميزان حسناتك.',
+  'تم النشر':'الحمد لله، تلاوتك اتنشرت! نسأل الله أن يجعلها نورًا لك وأثرًا طيبًا في قلوب من يسمعها.'
+ };
+ let body=greeting+(stageMessages[status]||('تم تحديث حالة طلب تلاوتك إلى: '+status+'.'));
+ if(status==='مرفوض'||status==='مطلوب تعديل')body=greeting+'طلب التلاوة محتاج تعديل بسيط. '+(note||'راجع الملفات المطلوبة')+' تقدر تعدّل وترفع الملفات من صفحة التتبع.';
+ if(publicNote)body+='\n\nرسالة من فريق داعم المواهب: '+publicNote;
+ body+='\n\nتابع طلبك من هنا: '+trackingUrl;
+ const title='تحديث طلبك: '+status;
+ const {error}=await db.rpc('admin_send_notification',{p_target_user_id:userId,p_title:title,p_body:body});
  if(error)throw error;
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.access_token){console.warn('تم حفظ الإشعار داخل المنصة لكن لا توجد جلسة لإرسال إشعار الجهاز.');return true;}
+ const {data:pushData,error:pushError}=await db.functions.invoke('send-community-push',{
+  headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
+  body:{user_id:userId,title,body,url:trackingUrl}
+ });
+ if(pushError)console.warn('تعذر إرسال إشعار الجهاز:',pushError.message);
+ else console.info('Quran request push result:',pushData);
  return true;
 }
 async function submitRequestReview(requestId,status,note,scheduledAt,publishedUrl,publicNote){
@@ -425,7 +440,7 @@ $('appearanceForm').onsubmit=async e=>{e.preventDefault();try{
  await rpc('admin_save_site_design',{p_id:null,p_version_name:'تحديث الهوية والخط',p_design_data:designData,p_publish:true});
  notice('تم حفظ ونشر الهوية والخط على صفحات الموقع.');
  }catch(x){notice(x.message,'error');}};
-$('maintenanceForm').onsubmit=async e=>{e.preventDefault();try{await rpc('admin_save_settings',{p_settings:{maintenance_enabled:$('maintenanceEnabled').value==='true',maintenance_message:$('maintenanceMessage').value,maintenance_subtext:$('maintenanceSubtext').value}});notice('تم حفظ وضع التحديثات. أضف فحص الصيانة للصفحة الرئيسية كما في ملف SQL.');}catch(x){notice(x.message,'error');}};
+$('maintenanceForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"],button:not([type])');if(button)button.disabled=true;try{await rpc('admin_save_settings',{p_settings:{maintenance_enabled:$('maintenanceEnabled').value==='true',maintenance_message:$('maintenanceMessage').value,maintenance_subtext:$('maintenanceSubtext').value}});const check=await rpc('get_public_maintenance_status');if(Boolean(check?.maintenance_enabled)!==($('maintenanceEnabled').value==='true'))throw new Error('تم حفظ الإعداد لكن قراءة الحالة لم تتأكد. أعد فتح القسم للتحقق.');notice(check.maintenance_enabled?'تم تفعيل وضع الصيانة على صفحات الزوار. لوحة الإدارة تظل متاحة.':'تم إيقاف وضع الصيانة وإعادة إظهار الموقع للزوار.');}catch(x){notice('تعذر تطبيق وضع الصيانة: '+x.message,'error');}finally{if(button)button.disabled=false;}};
 $('refreshVisitorsBtn').onclick=()=>loadLiveVisitors().catch(e=>notice(e.message,'error'));
 $('campaignForm').onsubmit=async e=>{e.preventDefault();try{const scheduled=$('campaignStatus').value==='scheduled';if(scheduled&&!$('campaignSchedule').value)throw new Error('حدد موعد الإرسال أولاً');await rpc('admin_save_notification_campaign',{p_id:$('campaignId').value||null,p_title:$('campaignTitle').value.trim(),p_body:$('campaignBody').value.trim(),p_target_audience:$('campaignAudience').value,p_scheduled_at:$('campaignSchedule').value?new Date($('campaignSchedule').value).toISOString():null,p_status:$('campaignStatus').value});e.target.reset();$('campaignId').value='';notice('تم حفظ الحملة. الإرسال الفعلي يحتاج خدمة Webpushr المجدولة.');await loadCampaigns();}catch(x){notice(x.message,'error');}};
 $('resetCampaignBtn').onclick=()=>{$('campaignForm').reset();$('campaignId').value='';};
