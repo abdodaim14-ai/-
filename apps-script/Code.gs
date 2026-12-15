@@ -161,13 +161,22 @@ function daaTrackRequest_(sheet, requestId) {
   };
 }
 
+// روابط سريعة لقائمة الإدارة: لا نكرر استدعاءات Drive لكل ملف عند كل تحميل للقائمة.
+function daaAdminMediaUrl_(url, kind) {
+  const match = String(url || "").match(/[-\\w]{25,}/);
+  if (!match) return "";
+  return kind === "image"
+    ? "https://drive.google.com/uc?export=view&id=" + match[0]
+    : "https://drive.google.com/file/d/" + match[0] + "/preview";
+}
+
 function daaListRequests_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   const values = sheet.getRange(2, 1, lastRow - 1, 21).getValues();
   return values.map((r, i) => {
-    const photoUrl = daaPublicMediaUrl_(String(r[8] || ""), "image");
-    const audioUrl = daaPublicMediaUrl_(String(r[9] || ""), "audio");
+    const photoUrl = daaAdminMediaUrl_(String(r[8] || ""), "image");
+    const audioUrl = daaAdminMediaUrl_(String(r[9] || ""), "audio");
     return {
       row:i + 2, requestId:String(r[10] || ""), name:String(r[1] || ""),
       phone:String(r[2] || "").replace(/^'/, ""), surah:String(r[3] || ""),
