@@ -19,6 +19,17 @@ function doPost(e) {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     daaEnsureColumns_(sheet);
 
+    if (p.action === "archive" || p.action === "unarchive") {
+      daaRequireAdmin_(p.access_token);
+      const requestId = String(p.requestId || "").trim();
+      const rowNumber = daaFindRequestRow_(sheet, requestId);
+      if (!rowNumber) throw new Error("الطلب غير موجود.");
+      const archived = p.action === "archive";
+      sheet.getRange(rowNumber, 22).setValue(archived);
+      sheet.getRange(rowNumber, 14).setValue(new Date());
+      return daaJson_({success:true, requestId, archived, message:archived ? "تمت إزالة الطلب من القائمة الجديدة مع الاحتفاظ به في الأرشيف." : "تمت إعادة الطلب إلى القائمة الجديدة."});
+    }
+
     if (p.action === "review") {
       const adminUser = daaRequireAdmin_(p.access_token);
       const rowNumber = daaFindRequestRow_(sheet, String(p.requestId || "").trim());
@@ -164,7 +175,7 @@ function daaTrackRequest_(sheet, requestId) {
 function daaListRequests_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
-  const values = sheet.getRange(2, 1, lastRow - 1, 21).getValues();
+  const values = sheet.getRange(2, 1, lastRow - 1, 22).getValues();
   return values.map((r, i) => {
     const photoUrl = daaPublicMediaUrl_(String(r[8] || ""), "image");
     const audioUrl = daaPublicMediaUrl_(String(r[9] || ""), "audio");
@@ -177,7 +188,7 @@ function daaListRequests_(sheet) {
       userId:String(r[15] || ""), status:String(r[11] || DAA_DEFAULT_STATUS), note:String(r[16] || ""),
       scheduledAt:String(r[18] || ""), publishedUrl:String(r[19] || ""), publicNote:String(r[20] || ""),
       date:r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), "yyyy/MM/dd HH:mm") : String(r[0] || ""),
-      revisions:Number(r[14] || 0)
+      revisions:Number(r[14] || 0), archived:r[21] === true || String(r[21] || "").toLowerCase() === "true"
     };
   }).filter(r => r.requestId).reverse();
 }
@@ -235,7 +246,7 @@ function daaFindRequestRow_(sheet, requestId) {
   return 0;
 }
 function daaEnsureColumns_(sheet) {
-  const headers = ["رقم الطلب", "حالة الطلب", "ملاحظات داخلية للإدارة", "آخر تحديث", "مرات إعادة التقديم", "معرف حساب المتقدم", "سبب الرفض الظاهر للمتقدم", "سجل مراحل الطلب", "موعد النشر", "رابط التلاوة المنشورة", "ملاحظة ظاهرة للمتقدم"];
+  const headers = ["رقم الطلب", "حالة الطلب", "ملاحظات داخلية للإدارة", "آخر تحديث", "مرات إعادة التقديم", "معرف حساب المتقدم", "سبب الرفض الظاهر للمتقدم", "سجل مراحل الطلب", "موعد النشر", "رابط التلاوة المنشورة", "ملاحظة ظاهرة للمتقدم", "مؤرشف من الطلبات الجديدة"];
   sheet.getRange(1, 11, 1, headers.length).setValues([headers]);
 }
 function daaGenerateRequestId_() {
