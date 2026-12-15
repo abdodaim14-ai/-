@@ -122,15 +122,59 @@ function installPublicExperience(db){
   db.rpc('get_public_maintenance_status').then(async({data,error})=>{
    if(error||!data){console.warn('Maintenance status unavailable:',error?.message||'');await welcome();return;}
    if(data.maintenance_enabled&&!data.is_admin){
-    const style=document.createElement('style');style.textContent='html.daa-maintenance-active,html.daa-maintenance-active body{overflow:hidden!important}#daaMaintenanceScreen{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#252014,#080a0e 68%);color:#f7f3e8;text-align:center;direction:rtl}#daaMaintenanceScreen .inner{width:min(100%,620px);padding:clamp(24px,5vw,48px);border:1px solid #b99343;border-radius:26px;background:#0c1019ed;box-shadow:0 25px 90px #000b}#daaMaintenanceScreen .symbol{font-size:48px;color:#e6c66d;margin-bottom:16px}#daaMaintenanceScreen h1{font-size:clamp(24px,5vw,38px);color:#f1d78f;margin:0 0 16px}#daaMaintenanceScreen p{font-size:16px;line-height:2;color:#eee8d9;margin:10px 0}#daaMaintenanceScreen .sub{color:#d8bd78;font-size:14px}';document.head.appendChild(style);
+    const style=document.createElement('style');
+    style.textContent=`
+    html.daa-maintenance-active,html.daa-maintenance-active body{overflow:hidden!important}
+    #daaMaintenanceScreen{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 50% 8%,#283326 0%,#111b18 32%,#080d12 72%);color:#f7f4e9;text-align:center;direction:rtl;isolation:isolate}
+    #daaMaintenanceScreen:before,#daaMaintenanceScreen:after{content:"";position:absolute;z-index:-1;width:min(78vw,620px);aspect-ratio:1;border-radius:50%;border:1px solid #d9b85b22;box-shadow:0 0 0 34px #d9b85b08,0 0 0 70px #d9b85b05;animation:daaOrbit 18s linear infinite}
+    #daaMaintenanceScreen:after{width:min(110vw,850px);animation-duration:28s;animation-direction:reverse}
+    #daaMaintenanceScreen .glow{position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;background:#c9a64a22;filter:blur(75px);top:8%;right:8%;animation:daaFloat 7s ease-in-out infinite alternate}
+    #daaMaintenanceScreen .glow.two{top:auto;right:auto;bottom:4%;left:5%;background:#477d6328;animation-delay:-3s}
+    #daaMaintenanceScreen .inner{position:relative;width:min(100%,650px);max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(24px,5vw,48px);border:1px solid #d6b65d77;border-radius:30px;background:linear-gradient(145deg,#17221feF,#0b1116f5 68%);box-shadow:0 28px 100px #000b,inset 0 1px #ffffff12;backdrop-filter:blur(16px);animation:daaEnter .8s cubic-bezier(.2,.8,.2,1) both}
+    #daaMaintenanceScreen .brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 20px}
+    #daaMaintenanceScreen .brand img{width:clamp(76px,18vw,112px);height:clamp(76px,18vw,112px);object-fit:contain;border-radius:50%;padding:5px;border:1px solid #e3c66e;background:radial-gradient(circle,#fff 0%,#f7edce 66%,#c9a64a 100%);box-shadow:0 0 0 7px #d8b65b15,0 0 36px #d6b65d45;animation:daaLogo 4s ease-in-out infinite}
+    #daaMaintenanceScreen .brand-copy{text-align:right}
+    #daaMaintenanceScreen .brand-copy strong{display:block;color:#f3d98e;font-size:clamp(16px,3vw,21px);letter-spacing:.2px}
+    #daaMaintenanceScreen .brand-copy small{display:block;color:#c5cbbd;font-size:12px;margin-top:5px}
+    #daaMaintenanceScreen .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:4px auto 14px;padding:7px 13px;border:1px solid #d5b65a55;border-radius:999px;background:#d4b45a12;color:#e8cf8c;font-size:12px}
+    #daaMaintenanceScreen .pulse{width:7px;height:7px;border-radius:50%;background:#e7c66b;box-shadow:0 0 0 0 #e7c66b88;animation:daaPulse 1.8s infinite}
+    #daaMaintenanceScreen h1{font-size:clamp(25px,5vw,39px);line-height:1.45;color:#f6dfa0;margin:0 0 13px;font-weight:800}
+    #daaMaintenanceScreen .lead{font-size:clamp(14px,2.4vw,17px);line-height:2;color:#f0eee5;margin:8px auto;max-width:520px}
+    #daaMaintenanceScreen .sub{color:#d8c58f;font-size:14px;line-height:1.9;margin:14px auto 0;max-width:520px}
+    #daaMaintenanceScreen .divider{height:1px;width:min(100%,330px);margin:24px auto 17px;background:linear-gradient(90deg,transparent,#c8a64e99,transparent)}
+    #daaMaintenanceScreen .dua{color:#d8dfd4;font-size:13px;line-height:1.9}
+    #daaMaintenanceScreen .progress{width:min(100%,250px);height:4px;margin:21px auto 0;border-radius:9px;overflow:hidden;background:#ffffff15}
+    #daaMaintenanceScreen .progress span{display:block;width:35%;height:100%;border-radius:9px;background:linear-gradient(90deg,#9d7c34,#f4dc91,#9d7c34);animation:daaProgress 2.4s ease-in-out infinite}
+    @keyframes daaEnter{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes daaLogo{0%,100%{transform:translateY(0);box-shadow:0 0 0 7px #d8b65b15,0 0 30px #d6b65d35}50%{transform:translateY(-5px);box-shadow:0 0 0 10px #d8b65b20,0 0 44px #d6b65d60}}
+    @keyframes daaPulse{70%{box-shadow:0 0 0 9px #e7c66b00}100%{box-shadow:0 0 0 0 #e7c66b00}}
+    @keyframes daaOrbit{to{transform:rotate(360deg)}}
+    @keyframes daaFloat{to{transform:translate(25px,-22px) scale(1.18)}}
+    @keyframes daaProgress{0%{transform:translateX(300%)}100%{transform:translateX(-300%)}}
+    @media(max-width:480px){#daaMaintenanceScreen{padding:12px}#daaMaintenanceScreen .inner{padding:25px 19px;border-radius:23px}#daaMaintenanceScreen .brand{gap:10px}#daaMaintenanceScreen .brand-copy small{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){#daaMaintenanceScreen *,#daaMaintenanceScreen *:before,#daaMaintenanceScreen *:after{animation:none!important;transition:none!important}}
+    `;
+    document.head.appendChild(style);
     const overlay=document.createElement('section');overlay.id='daaMaintenanceScreen';overlay.setAttribute('role','alert');overlay.setAttribute('aria-live','polite');
+    const glow=document.createElement('span');glow.className='glow';glow.setAttribute('aria-hidden','true');
+    const glowTwo=document.createElement('span');glowTwo.className='glow two';glowTwo.setAttribute('aria-hidden','true');
     const inner=document.createElement('div');inner.className='inner';
-    const symbol=document.createElement('div');symbol.className='symbol';symbol.textContent='⚙';
-    const title=document.createElement('h1');title.textContent='المنصة في وضع الصيانة والتطوير';
-    const message=document.createElement('p');message.textContent=data.maintenance_message||'نعمل على تحسين المنصة لتقديم تجربة أفضل. نعود إليكم قريباً بإذن الله.';
-    inner.append(symbol,title,message);
+    const brand=document.createElement('div');brand.className='brand';
+    const logo=document.createElement('img');logo.src='https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png';logo.alt='شعار داعم المواهب للقرآن الكريم';logo.decoding='async';
+    const brandCopy=document.createElement('div');brandCopy.className='brand-copy';
+    const brandName=document.createElement('strong');brandName.textContent='داعم المواهب للقرآن الكريم';
+    const brandTag=document.createElement('small');brandTag.textContent='تلاوةٌ تُرتّل، وأثرٌ يبقى';
+    brandCopy.append(brandName,brandTag);brand.append(logo,brandCopy);
+    const eyebrow=document.createElement('div');eyebrow.className='eyebrow';const pulse=document.createElement('span');pulse.className='pulse';const eyebrowText=document.createElement('span');eyebrowText.textContent='نعمل على تطوير المنصة';eyebrow.append(pulse,eyebrowText);
+    const title=document.createElement('h1');title.textContent='راجعين لكم بتجربة أجمل';
+    const message=document.createElement('p');message.className='lead';message.textContent=data.maintenance_message||'المنصة في وضع الصيانة والتطوير حاليًا. بنشتغل على تحسين تجربتكم وتقديم خدمة تليق بأهل القرآن.';
+    inner.append(brand,eyebrow,title,message);
     if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
-    overlay.appendChild(inner);document.documentElement.classList.add('daa-maintenance-active');document.body.appendChild(overlay);
+    const divider=document.createElement('div');divider.className='divider';
+    const dua=document.createElement('p');dua.className='dua';dua.textContent='شكرًا لصبركم وثقتكم… نسأل الله أن يجعل هذا العمل خالصًا لوجهه الكريم.';
+    const progress=document.createElement('div');progress.className='progress';const bar=document.createElement('span');progress.appendChild(bar);
+    inner.append(divider,dua,progress);overlay.append(glow,glowTwo,inner);
+    document.documentElement.classList.add('daa-maintenance-active');document.body.appendChild(overlay);
     return;
    }
    await welcome();
