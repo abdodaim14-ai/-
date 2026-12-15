@@ -96,7 +96,7 @@ function requestJsonp(params){
   const cb='daaAdmin_'+Date.now()+'_'+Math.random().toString(36).slice(2);
   const script=document.createElement('script');let done=false;
   const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data);};
-  const timer=setTimeout(()=>finish(new Error('انتهت مهلة تحميل الطلبات.')),18000);
+  const timer=setTimeout(()=>finish(new Error('انتهت مهلة تحميل الطلبات.')),30000);
   window[cb]=data=>finish(null,data);script.onerror=()=>finish(new Error('تعذر الاتصال بخدمة الطلبات.'));
   script.src=REQUESTS_ENDPOINT+'?'+new URLSearchParams({...params,callback:cb,_:Date.now()}).toString();
   document.head.appendChild(script);
