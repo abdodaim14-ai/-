@@ -201,10 +201,11 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
  const fields={action:'review',requestId,status,note,scheduledAt,publishedUrl,publicNote,access_token:token};
  Object.entries(fields).forEach(([name,value])=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value??'');form.appendChild(input);});
  document.body.appendChild(form);form.submit();form.remove();
- // تحقق هادئ من المصدر مباشرة: لا نعيد رسم القائمة ولا نظهر رسالة التحميل أثناء الانتظار.
+ // Apps Script قد ينتظر قفلًا أو يتحقق من جلسة Supabase؛ امنحه وقتًا كافيًا قبل إعلان الفشل.
  let lastError=null;
- for(let attempt=0;attempt<10;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,1500));
+ const retryDelays=[1500,2500,3500,4500,5500,6500,7500,7500,7500,7500];
+ for(let attempt=0;attempt<retryDelays.length;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
   try{
    const rows=await fetchQuranRequests();
    const saved=rows.find(row=>String(row.requestId)===String(requestId));
@@ -217,8 +218,8 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
    }
   }catch(error){lastError=error;}
  }
- if(lastError)throw new Error('لم أستطع تأكيد التحديث من الخادم: '+lastError.message+'؛ لم يتم تأكيد الحفظ.');
- throw new Error('لم يؤكد الخادم تغيير حالة الطلب بعد 15 ثانية. راجع اتصال Apps Script وسجل التنفيذ قبل إعادة المحاولة.');
+ if(lastError)throw new Error('انتهت مهلة التأكيد بعد نحو 60 ثانية. آخر خطأ أثناء قراءة حالة الطلب: '+lastError.message+'؛ افحص سجل تنفيذ Apps Script قبل إعادة المحاولة.');
+ throw new Error('لم يؤكد الخادم تغيير حالة الطلب بعد نحو 60 ثانية. قد يكون طلب الحفظ لم يصل أو أن نسخة Apps Script المنشورة لا تحتوي على آخر كود. افحص سجل التنفيذ قبل إعادة المحاولة.');
 }
 $('refreshRequestsBtn')?.addEventListener('click',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
 $('requestsList')?.addEventListener('click',e=>{if(e.target.closest('#retryRequestsBtn'))loadQuranRequests().catch(err=>notice(err.message,'error'));});
