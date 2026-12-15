@@ -48,9 +48,16 @@ form.search{display:flex;gap:10px;margin-top:22px}.search input{flex:1}
 <p class="small" style="text-align:center;margin-top:24px"><a href="./" style="color:var(--gold-light)">العودة إلى الصفحة الرئيسية</a></p>
 </main>
 <script>
-const endpoint='https://script.google.com/macros/s/AKfycbwFbwdF7H-QwUZaYrLSxnLq4UnC8cVLgfVLG-KNgESFR2Ik6e-vEsoTYcdNOOu_ku0hBQ/exec';
+const endpoint='https://script.google.com/macros/s/AKfycby0DcYL4U0rOq-CL-RYqfmY8jkOVolFalyF8eH4Qv2jYX71fEieQZYpBxvuPXTn4Mlwpw/exec';
 const result=document.getElementById('result'),replacePanel=document.getElementById('replacePanel');
-let currentRequest=null;
+let currentRequest=null,activeTrackId='',lastRenderedTrack='',lookupBusy=false,pollTimer=null;
+function startTrackSync(id){
+ const next=String(id||'').trim();if(!next)return;
+ if(activeTrackId===next&&pollTimer)return;
+ activeTrackId=next;lastRenderedTrack='';
+ if(pollTimer)clearInterval(pollTimer);
+ pollTimer=setInterval(()=>{if(activeTrackId&&document.visibilityState==='visible')lookup(activeTrackId).catch(()=>{});},5000);
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeTrackUrl(value){try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
 function trackDriveId(value){const url=safeTrackUrl(value);if(!url)return '';try{const u=new URL(url);if(!/(^|\.)drive\.google\.com$/i.test(u.hostname))return '';const m=u.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);return m?.[1]||u.searchParams.get('id')||'';}catch(_){return '';}}
@@ -82,19 +89,27 @@ function renderTimeline(history,currentStatus){
 }
 
 async function lookup(id){
+ if(lookupBusy)return;
+ lookupBusy=true;
+ try{
+ startTrackSync(id);
  const d=await jsonp({track:id});currentRequest=d.found?d:null;replacePanel.classList.toggle('show',!!(d.found&&d.canReplace));
- if(!d.found){result.innerHTML='رقم الطلب غير موجود. راجع الرقم وحاول مرة أخرى.';return;}
+ if(!d.found){result.innerHTML='رقم الطلب غير موجود. راجع الرقم وحاول مرة أخرى.';lastRenderedTrack='';return;}
+ const signature=JSON.stringify({status:d.status,history:d.history,updatedAt:d.updatedAt,publicNote:d.publicNote,reason:d.reason,scheduledAt:d.scheduledAt,publishedUrl:d.publishedUrl,photoUrl:d.photoUrl,audioUrl:d.audioUrl});
+ if(signature===lastRenderedTrack)return;
+ lastRenderedTrack=signature;
  const photoUrl=safeTrackUrl(d.photoUrl),photoSrc=trackPhotoSrc(d.photoUrl);const photo=photoSrc?'<div class="photo-view"><a href="'+photoUrl+'" target="_blank" rel="noopener noreferrer"><img class="profile-photo" src="'+photoSrc+'" alt="صورة القارئ" loading="eager" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-block\'"><span style="display:none;color:var(--gold-light)">تعذر عرض الصورة — افتحها من Google Drive</span></a></div>':'<div class="profile-placeholder"><i class="bi bi-person-circle"></i></div>';
  const photoWarning=d.photoUnavailable?'<div class="reason">الصورة محفوظة في Google Drive، لكن المشاركة العامة غير مفعّلة أو غير مسموح بها.</div>':'';
  const audio=trackAudioMarkup(d.audioUrl,d.audioUnavailable);
  const publishedUrl=safeTrackUrl(d.publishedUrl);const published=publishedUrl?'<a class="publish-link" href="'+publishedUrl+'" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle-fill"></i> استمع إلى التلاوة المنشورة</a>':'';
  result.innerHTML='<div class="request-profile">'+photo+'<div class="profile-details"><h3><i class="bi bi-person-vcard"></i> طلب القارئ: '+esc(d.name)+'</h3><p>رابط متابعة الطلب: <a href="'+esc(location.href)+'" style="color:var(--gold-light);text-decoration:underline">افتح هذه الصفحة للعودة إلى طلبك</a><br>السورة: '+esc(d.surah)+'<br>تاريخ التسجيل: '+esc(d.date)+'</p><span class="status">'+esc(d.status)+'</span>'+(d.updatedAt?'<div class="small">آخر تحديث: '+esc(d.updatedAt)+'</div>':'')+'</div></div>'+photoWarning+audio+renderTimeline(d.history,d.status)+(d.publicNote?'<div class="request-note"><strong><i class="bi bi-chat-heart"></i> رسالة من فريق داعم المواهب</strong><br>'+esc(d.publicNote)+'</div>':'')+(d.scheduledAt?'<div class="request-note"><strong><i class="bi bi-calendar-check"></i> موعد النشر المتوقع:</strong> '+esc(new Date(d.scheduledAt).toLocaleString('ar-EG'))+'</div>':'')+published+(d.reason?'<div class="reason"><strong>ملاحظة الإدارة:</strong><br>'+esc(d.reason)+'</div>':'')+(d.canReplace?'<p>تقدر تعدّل الملفات المطلوبة من النموذج الموجود تحت.</p>':'');
+ }finally{lookupBusy=false;}
 }
 document.getElementById('trackForm').addEventListener('submit',async e=>{e.preventDefault();result.className='show';result.textContent='جاري البحث عن طلبك...';replacePanel.classList.remove('show');try{await lookup(document.getElementById('requestId').value.trim());}catch(err){result.textContent=err.message||'حدث خطأ أثناء البحث.';}});
 function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('تعذرت قراءة الملف.'));r.readAsDataURL(file);});}
 document.getElementById('replaceForm').addEventListener('submit',async e=>{e.preventDefault();const photo=document.getElementById('replacePhoto').files[0],audio=document.getElementById('replaceAudio').files[0],phone=document.getElementById('replacePhone').value.trim(),id=document.getElementById('requestId').value.trim(),status=document.getElementById('replaceStatus'),button=document.getElementById('replaceSubmit');if(!photo&&!audio){status.textContent='اختار صورة أو تسجيل جديد على الأقل.';return;}if(photo&&photo.size>5*1024*1024){status.textContent='الصورة أكبر من 5 ميجابايت.';return;}if(audio&&audio.size>15*1024*1024){status.textContent='التسجيل أكبر من 15 ميجابايت.';return;}try{button.disabled=true;status.textContent='جاري رفع الملفات وإعادة تقديم الطلب...';const payload=new URLSearchParams({action:'replace',RequestId:id,Phone:phone});if(photo){payload.set('photoData',await readFile(photo));payload.set('photoMime',photo.type||'image/jpeg');}if(audio){payload.set('audioData',await readFile(audio));payload.set('audioMime',audio.type||'audio/mpeg');}await fetch(endpoint,{method:'POST',mode:'no-cors',body:payload});await new Promise(r=>setTimeout(r,2200));const verified=await jsonp({track:id});if(!verified.found||verified.status!=='إعادة التقديم - قيد المراجعة'){throw new Error('لم يؤكد الخادم حفظ الملفات. لم يتم اعتبار الطلب ناجحًا؛ راجع رقم الهاتف وحجم الملف ثم حاول مرة أخرى.');}await lookup(id);status.textContent='تم تأكيد إعادة تقديم الطلب بنجاح.';e.target.reset();}catch(err){status.textContent=err.message||'تعذر إرسال الملفات.';}finally{button.disabled=false;}});
 const params=new URLSearchParams(location.search);if(params.get('id')){document.getElementById('requestId').value=params.get('id');document.getElementById('trackForm').hidden=true;document.getElementById('trackForm').requestSubmit();}
-if(params.get('id')){window.setInterval(()=>{if(document.visibilityState==='visible')lookup(params.get('id')).catch(()=>{});},45000);}
+if(params.get('id')){startTrackSync(params.get('id'));}
 </script>
 <script src="site-theme.js?v=20261214-16"></script>
 <script src="site-luxury.js?v=20261214-14"></script>
