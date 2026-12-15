@@ -97,6 +97,46 @@ function installSupportWidget(db){
  });
 }
 
+function installPublicExperience(db){
+ const adminPage=/\\/admin\\.html$/i.test(location.pathname);
+ const welcome=async()=>{
+  if(adminPage)return;
+  try{
+   const {data:{session}}=await db.auth.getSession();
+   const user=session?.user;if(!user)return;
+   const key='daa-welcome-shown-'+user.id;
+   if(sessionStorage.getItem(key))return;
+   let name=user.user_metadata?.display_name||user.user_metadata?.full_name||user.user_metadata?.name||'';
+   const {data:profile}=await db.from('profiles').select('display_name').eq('id',user.id).maybeSingle();
+   name=String(profile?.display_name||name||'').trim();
+   if(!name)return;
+   sessionStorage.setItem(key,'1');
+   const style=document.createElement('style');style.textContent='#daaWelcomeToast{position:fixed;z-index:99998;top:18px;left:50%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;width:min(92vw,520px);padding:15px 18px;border:1px solid #d4af37;border-radius:16px;background:linear-gradient(135deg,#17150f,#080b11);color:#fff;box-shadow:0 14px 40px #0009;direction:rtl;text-align:right;font:inherit;transition:opacity .25s,transform .25s}#daaWelcomeToast.show{opacity:1;transform:translate(-50%,0)}#daaWelcomeToast strong{display:block;color:#f5d989;margin-bottom:4px}#daaWelcomeToast small{color:#e6e0d2;line-height:1.7}';document.head.appendChild(style);
+   const toast=document.createElement('div');toast.id='daaWelcomeToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+   const title=document.createElement('strong');title.textContent='أهلاً بيك يا '+name+'، نورت داعم المواهب';
+   const msg=document.createElement('small');msg.textContent='وجودك معانا يسعدنا، وربنا يجعل القرآن نور قلبك ويكتب لك الأجر والقبول.';
+   toast.append(title,msg);document.body.appendChild(toast);requestAnimationFrame(()=>toast.classList.add('show'));setTimeout(()=>{toast.classList.remove('show');setTimeout(()=>toast.remove(),350);},7000);
+  }catch(error){console.warn('Welcome message unavailable:',error?.message||error);}
+ };
+ if(!adminPage){
+  db.rpc('get_public_maintenance_status').then(async({data,error})=>{
+   if(error||!data){console.warn('Maintenance status unavailable:',error?.message||'');await welcome();return;}
+   if(data.maintenance_enabled&&!data.is_admin){
+    const style=document.createElement('style');style.textContent='html.daa-maintenance-active,html.daa-maintenance-active body{overflow:hidden!important}#daaMaintenanceScreen{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#252014,#080a0e 68%);color:#f7f3e8;text-align:center;direction:rtl}#daaMaintenanceScreen .inner{width:min(100%,620px);padding:clamp(24px,5vw,48px);border:1px solid #b99343;border-radius:26px;background:#0c1019ed;box-shadow:0 25px 90px #000b}#daaMaintenanceScreen .symbol{font-size:48px;color:#e6c66d;margin-bottom:16px}#daaMaintenanceScreen h1{font-size:clamp(24px,5vw,38px);color:#f1d78f;margin:0 0 16px}#daaMaintenanceScreen p{font-size:16px;line-height:2;color:#eee8d9;margin:10px 0}#daaMaintenanceScreen .sub{color:#d8bd78;font-size:14px}';document.head.appendChild(style);
+    const overlay=document.createElement('section');overlay.id='daaMaintenanceScreen';overlay.setAttribute('role','alert');overlay.setAttribute('aria-live','polite');
+    const inner=document.createElement('div');inner.className='inner';
+    const symbol=document.createElement('div');symbol.className='symbol';symbol.textContent='⚙';
+    const title=document.createElement('h1');title.textContent='المنصة في وضع الصيانة والتطوير';
+    const message=document.createElement('p');message.textContent=data.maintenance_message||'نعمل على تحسين المنصة لتقديم تجربة أفضل. نعود إليكم قريباً بإذن الله.';
+    inner.append(symbol,title,message);
+    if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
+    overlay.appendChild(inner);document.documentElement.classList.add('daa-maintenance-active');document.body.appendChild(overlay);
+    return;
+   }
+   await welcome();
+  }).catch(async error=>{console.warn('Public experience setup:',error?.message||error);await welcome();});
+ }
+}
 function start(){
  if(!window.supabase?.createClient){
   if(document.getElementById('daa-supabase-loader'))return;
@@ -105,6 +145,7 @@ function start(){
  }
  const db=window.supabase.createClient(URL,KEY);
  installSupportWidget(db);
+ installPublicExperience(db);
  db.rpc('get_public_site_design').then(({data,error})=>{
   if(error||!data)return;
   const d=data.design_data&&typeof data.design_data==='object'?{...data,...data.design_data}:data;
