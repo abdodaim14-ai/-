@@ -66,7 +66,7 @@
 <section class="card panel active" id="quranRequestsPanel">
 <h2 class="gold"><i class="bi bi-mic-fill"></i> طلبات التلاوات</h2>
 <p class="hint">راجع صورة القارئ واستمع للتسجيل داخل البطاقة، ثم حدّث مرحلة التنفيذ. كل تحديث يُحفظ في سجل زمني ويظهر لصاحب الطلب في صفحة التتبع مع إشعار داخل المنصة.</p>
-<div class="toolbar"><input id="requestSearch" type="search" placeholder="ابحث بالاسم أو رقم الطلب أو الهاتف أو السورة..." aria-label="بحث في طلبات التلاوات" style="max-width:360px"><select id="requestStatusFilter" style="max-width:260px"><option value="all">كل الطلبات</option><option value="تم استلام الطلب">تم استلام الطلب</option><option value="تم قبول الطلب">تم قبول الطلب</option><option value="جاري تجهيز التلاوة">جاري تجهيز التلاوة</option><option value="جاري المونتاج والهندسة الصوتية">جاري المونتاج والهندسة الصوتية</option><option value="تم تحديد موعد النشر">تم تحديد موعد النشر</option><option value="تم النشر">تم النشر</option><option value="مرفوض">مرفوضة</option><option value="مطلوب تعديل">مطلوب تعديل</option></select><button class="btn primary" id="refreshRequestsBtn"><i class="bi bi-arrow-clockwise"></i> تحديث الطلبات</button><span class="pill" id="requestsCount">— طلب</span></div>
+<div class="toolbar"><input id="requestSearch" type="search" placeholder="ابحث بالاسم أو رقم الطلب أو الهاتف أو السورة..." aria-label="بحث في طلبات التلاوات" style="max-width:360px"><select id="requestArchiveFilter" style="max-width:190px"><option value="active">الطلبات الجديدة</option><option value="archived">الأرشيف</option><option value="all">كل الطلبات</option></select><select id="requestStatusFilter" style="max-width:260px"><option value="all">كل الطلبات</option><option value="تم استلام الطلب">تم استلام الطلب</option><option value="تم قبول الطلب">تم قبول الطلب</option><option value="جاري تجهيز التلاوة">جاري تجهيز التلاوة</option><option value="جاري المونتاج والهندسة الصوتية">جاري المونتاج والهندسة الصوتية</option><option value="تم تحديد موعد النشر">تم تحديد موعد النشر</option><option value="تم النشر">تم النشر</option><option value="مرفوض">مرفوضة</option><option value="مطلوب تعديل">مطلوب تعديل</option></select><button class="btn primary" id="refreshRequestsBtn"><i class="bi bi-arrow-clockwise"></i> تحديث الطلبات</button><span class="pill" id="requestsCount">— طلب</span></div>
 <div id="requestsList"><div class="empty">جاري تحميل الطلبات...</div></div>
 </section>
 <section class="card panel" id="appearancePanel"><h2 class="gold">التحكم في مظهر الصفحات</h2><p class="hint">تحكم في ألوان وهوية العناصر العامة من إعدادات محفوظة في قاعدة البيانات. يلزم تحميل هذه الإعدادات في صفحات الموقع لتطبيقها فعلياً.</p><form id="appearanceForm"><div class="grid2"><div class="field"><label>اللون الأساسي</label><input id="themePrimary" type="color" value="#d4af37"></div><div class="field"><label>لون الخلفية</label><input id="themeBackground" type="color" value="#030508"></div></div><div class="field"><label>عنوان الموقع الظاهر</label><input id="siteTitle" maxlength="120"></div><div class="field"><label>رسالة الترحيب / الشريط الإعلاني</label><textarea id="siteAnnouncement"></textarea></div><div class="field"><label>رفع خط مخصص للموقع كله</label><input id="siteFontFile" type="file" accept=".ttf,.otf,.woff,.woff2"><small class="hint">اختر ملف الخط الذي تريده. سيتم تطبيقه على الرئيسية والتتبع والرسائل والمنشورات والتبرع ولوحة الإدارة. الحد الأقصى 450 كيلوبايت.</small><div id="siteFontStatus" class="hint">لا يوجد خط مخصص جديد مختار.</div></div><button class="btn primary">حفظ المظهر والخط</button></form></section>
@@ -148,10 +148,12 @@ async function loadQuranRequests(options={}){
   $('requestsCount').textContent=all.length+' طلب إجمالي';
   const filter=$('requestStatusFilter').value;
   const query=String($('requestSearch')?.value||'').trim().toLocaleLowerCase('ar');
+  const archiveFilter=$('requestArchiveFilter')?.value||'active';
   const rows=all.filter(x=>{
+   const archiveMatch=archiveFilter==='all'||(archiveFilter==='archived'?!!x.archived:!x.archived);
    const statusMatch=filter==='all'||x.status===filter;
    const haystack=[x.name,x.requestId,x.phone,x.surah,x.status].map(v=>String(v||'').toLocaleLowerCase('ar')).join(' ');
-   return statusMatch&&(!query||haystack.includes(query));
+   return archiveMatch&&statusMatch&&(!query||haystack.includes(query));
   });
   const stages=['تم استلام الطلب','تم قبول الطلب','جاري تجهيز التلاوة','جاري المونتاج والهندسة الصوتية','تم تحديد موعد النشر','تم النشر'];
   box.innerHTML=rows.map(x=>{
@@ -167,7 +169,7 @@ async function loadQuranRequests(options={}){
     '<div class="field"><label><i class="bi bi-calendar-event"></i> موعد النشر</label><input type="datetime-local" data-schedule-for="'+id+'" value="'+esc(x.scheduledAt||'')+'"></div>'+
     '<div class="field"><label><i class="bi bi-link-45deg"></i> رابط التلاوة المنشورة</label><input type="url" data-published-for="'+id+'" placeholder="https://..." value="'+esc(x.publishedUrl||'')+'"></div>'+
     '<div class="field"><label><i class="bi bi-chat-left-text"></i> رسالة تظهر للقارئ</label><input data-note-for="'+id+'" maxlength="1000" placeholder="مثال: التلاوة تحت المراجعة النهائية" value="'+esc(x.publicNote||'')+'"></div>'+
-    '</div><div class="actions"><button class="btn primary" data-save-request="'+id+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><a class="btn" target="_blank" rel="noopener noreferrer" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>';
+    '</div><div class="actions"><button class="btn primary" data-save-request="'+id+'"><i class="bi bi-send-check"></i> حفظ التحديث وإرسال إشعار</button><button class="btn" type="button" data-archive-request="'+id+'" data-archived="'+(x.archived?'true':'false')+'"><i class="bi bi-archive"></i> '+(x.archived?'إرجاع للطلبات الجديدة':'إزالة من الطلبات الجديدة')+'</button><a class="btn" target="_blank" rel="noopener noreferrer" href="track.html?id='+encodeURIComponent(x.requestId)+'">معاينة صفحة التتبع</a></div></article>';
   }).join('')||'<div class="empty">'+(query?'لا توجد طلبات تطابق البحث.':'لا توجد طلبات في هذا التصنيف.')+'</div>';
   return all;
  }catch(error){
@@ -207,6 +209,25 @@ async function sendRequestStatusNotification(saved,status,note,scheduledAt,publi
  else console.info('Quran request push result:',pushData);
  return true;
 }
+async function submitRequestArchive(requestId,archived){
+ const token=await getAdminToken();
+ let frame=document.getElementById('daaRequestPostFrame');
+ if(!frame){frame=document.createElement('iframe');frame.name='daaRequestPostFrame';frame.id='daaRequestPostFrame';frame.style.display='none';document.body.appendChild(frame);}
+ const form=document.createElement('form');form.method='POST';form.action=REQUESTS_ENDPOINT;form.target=frame.name;form.style.display='none';
+ const fields={action:archived?'archive':'unarchive',requestId,access_token:token};
+ Object.entries(fields).forEach(([name,value])=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value??'');form.appendChild(input);});
+ document.body.appendChild(form);form.submit();form.remove();
+ let lastError=null;
+ for(let attempt=0;attempt<8;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  try{
+   const rows=await fetchQuranRequests();
+   const saved=rows.find(row=>String(row.requestId)===String(requestId));
+   if(saved&&!!saved.archived===!!archived){await loadQuranRequests({silent:true});return saved;}
+  }catch(error){lastError=error;}
+ }
+ throw new Error(lastError?'تعذر تأكيد الأرشفة: '+lastError.message:'الخادم لم يؤكد تغيير مكان الطلب. لم يتم حذف الطلب؛ حدّث القائمة وافحص الاتصال.');
+}
 async function submitRequestReview(requestId,status,note,scheduledAt,publishedUrl,publicNote){
  const token=await getAdminToken();
  let frame=document.getElementById('daaRequestPostFrame');
@@ -239,12 +260,25 @@ async function submitRequestReview(requestId,status,note,scheduledAt,publishedUr
 $('refreshRequestsBtn')?.addEventListener('click',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
 $('requestsList')?.addEventListener('click',e=>{if(e.target.closest('#retryRequestsBtn'))loadQuranRequests().catch(err=>notice(err.message,'error'));});
 $('requestStatusFilter')?.addEventListener('change',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
+$('requestArchiveFilter')?.addEventListener('change',()=>loadQuranRequests().catch(e=>notice(e.message,'error')));
 let requestSearchTimer;
 $('requestSearch')?.addEventListener('input',()=>{
  clearTimeout(requestSearchTimer);
  requestSearchTimer=setTimeout(()=>loadQuranRequests().catch(e=>notice(e.message,'error')),260);
 });
 $('requestsList')?.addEventListener('click',async e=>{
+ const archiveButton=e.target.closest('[data-archive-request]');
+ if(archiveButton){
+  const id=archiveButton.dataset.archiveRequest;
+  const archived=archiveButton.dataset.archived!=='true';
+  const message=archived?'إزالة الطلب من قائمة الطلبات الجديدة ونقله للأرشيف؟ سيظل محفوظًا ويمكن إرجاعه في أي وقت.':'إرجاع الطلب من الأرشيف إلى الطلبات الجديدة؟';
+  if(!confirm(message))return;
+  archiveButton.disabled=true;archiveButton.textContent='جاري التحديث...';
+  try{await submitRequestArchive(id,archived);notice(archived?'تم نقل الطلب للأرشيف مع الاحتفاظ بكل بياناته.':'تم إرجاع الطلب للقائمة الجديدة.');}
+  catch(err){notice(err.message,'error');}
+  finally{archiveButton.disabled=false;loadQuranRequests({silent:true}).catch(()=>{});}
+  return;
+ }
  const save=e.target.closest('[data-save-request]');
  if(!save)return;
  const id=save.dataset.saveRequest;
