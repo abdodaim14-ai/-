@@ -167,6 +167,9 @@ function installPublicExperience(db){
     #daaMaintenanceScreen .dua{color:#d8dfd4;font-size:13px;line-height:1.9}
     #daaMaintenanceScreen .story-link{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;padding:9px 16px;border:1px solid #d6b65d88;border-radius:999px;background:#d6b65d12;color:#f1d995;text-decoration:none;font-size:13px;transition:background .2s,transform .2s}
     #daaMaintenanceScreen .story-link:hover{background:#d6b65d25;transform:translateY(-2px)}
+    #daaMaintenanceScreen .maintenance-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:15px auto 0}
+    #daaMaintenanceScreen .maintenance-actions .story-link{margin:0;cursor:pointer;font:inherit;font-size:13px}
+    #daaMaintenanceScreen .maintenance-actions .notify-link{border-color:#e5c96f;background:linear-gradient(135deg,#f5dfa0,#c99b3c);color:#17120a;font-weight:800}
     #daaMaintenanceScreen .progress{width:min(100%,250px);height:4px;margin:21px auto 0;border-radius:9px;overflow:hidden;background:#ffffff15}
     #daaMaintenanceScreen .progress span{display:block;width:35%;height:100%;border-radius:9px;background:linear-gradient(90deg,#9d7c34,#f4dc91,#9d7c34);animation:daaProgress 2.4s ease-in-out infinite}
     @keyframes daaEnter{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -194,6 +197,35 @@ function installPublicExperience(db){
     const message=document.createElement('p');message.className='lead';message.textContent=data.maintenance_message||'موقعنا واخد استراحة صيانة قصيرة. الفني بتاعنا بيكشف على الأعطال، ويظبط التفاصيل، ويختبر كل حاجة قبل ما نفتح لكم من جديد.';
     const storyVisual=document.createElement('div');storyVisual.className='story-visual';storyVisual.setAttribute('aria-label','شخصية فني صيانة كرتونية تصلّح جهازًا وتفحص الموقع');storyVisual.innerHTML="<svg viewBox=\"0 0 560 210\" role=\"img\" aria-label=\"فني صيانة كرتوني يعمل على إصلاح شاشة الموقع\"><defs><linearGradient id=\"qgold\" x1=\"0\" x2=\"1\"><stop stop-color=\"#ffe8a0\"/><stop offset=\"1\" stop-color=\"#c99c3c\"/></linearGradient><linearGradient id=\"screenGlow\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#245d48\"/><stop offset=\"1\" stop-color=\"#101e1b\"/></linearGradient><filter id=\"qglow\"><feGaussianBlur stdDeviation=\"6\"/></filter></defs><ellipse cx=\"286\" cy=\"188\" rx=\"220\" ry=\"12\" fill=\"#d6b65d\" opacity=\".14\"/><circle cx=\"286\" cy=\"94\" r=\"94\" fill=\"#d6b65d\" opacity=\".08\" filter=\"url(#qglow)\"/><g class=\"tech-screen\"><rect x=\"355\" y=\"48\" width=\"142\" height=\"102\" rx=\"12\" fill=\"url(#screenGlow)\" stroke=\"#e8cf8c\" stroke-width=\"3\"/><rect x=\"366\" y=\"59\" width=\"120\" height=\"78\" rx=\"5\" fill=\"#08120f\" stroke=\"#66866c\"/><path d=\"M380 82h50m-50 13h83m-83 13h64\" stroke=\"#d6b65d\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".75\"/><path d=\"M411 151v12m-28 0h56\" stroke=\"#e8cf8c\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g class=\"tech-gear\" fill=\"none\" stroke=\"#f0d58e\" stroke-width=\"4\"><circle cx=\"430\" cy=\"105\" r=\"13\"/><circle cx=\"430\" cy=\"105\" r=\"5\"/><path d=\"M430 84v-8m0 58v-8m21-21h8m-58 0h8m36-15 6-6m-42 42 6-6m30 0 6 6m-42-42 6 6\" stroke-linecap=\"round\"/></g><g class=\"tech-body\" stroke=\"url(#qgold)\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M278 84v62m0-39-30 26m30-26 32 0m-32 39-22 28m22-28 23 28\"/><circle cx=\"278\" cy=\"55\" r=\"19\" fill=\"#e6c779\" stroke=\"none\"/><path d=\"M253 48q25-29 50 0l-5 7h-40Z\" fill=\"#d8ad4e\" stroke=\"#f7e2a1\" stroke-width=\"3\"/><path d=\"M250 55h56\" stroke=\"#f7e2a1\" stroke-width=\"4\"/></g><g class=\"tech-arm\" stroke=\"url(#qgold)\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M306 107l43-20\"/></g><g class=\"tech-wrench\" stroke=\"#f5df9a\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M347 89l25-27m-26 27 13 12m-12-12-12-13\"/><circle cx=\"373\" cy=\"61\" r=\"8\"/></g><g class=\"tech-spark\" fill=\"#ffe9a8\"><path d=\"M340 58l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z\"/></g><g class=\"tech-spark delay\" fill=\"#ffe9a8\"><path d=\"M326 125l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g><g fill=\"#e9d18d\" font-size=\"19\"><text x=\"91\" y=\"68\">✦</text><text x=\"175\" y=\"126\">✧</text><text x=\"506\" y=\"35\">✦</text></g><path d=\"M220 181h286\" stroke=\"#d6b65d\" stroke-width=\"2\" opacity=\".25\"/></svg>";
     inner.append(brand,storyVisual,eyebrow,title,message);const historyLink=document.createElement('a');historyLink.className='story-link';historyLink.href='ghazawat.html';historyLink.textContent='تصفّح موسوعة الغزوات والأحداث';historyLink.setAttribute('aria-label','افتح موسوعة الغزوات والأحداث الإسلامية');inner.appendChild(historyLink);
+    const actions=document.createElement('div');actions.className='maintenance-actions';
+    const loginLink=document.createElement('a');loginLink.className='story-link';loginLink.href='index.html#accountPanel';loginLink.textContent='تسجيل الدخول / إنشاء حساب';loginLink.setAttribute('aria-label','تسجيل الدخول أو إنشاء حساب لتلقي إشعار عودة المنصة');
+    const notifyButton=document.createElement('button');notifyButton.type='button';notifyButton.className='story-link notify-link';notifyButton.textContent='فعّل إشعار عودة المنصة';
+    const notificationKey='daa-maintenance-return-notice';
+    const refreshNotifyLabel=()=>{if(localStorage.getItem(notificationKey)==='1'&&'Notification'in window&&Notification.permission==='granted')notifyButton.textContent='تم تفعيل إشعار عودة المنصة';};
+    refreshNotifyLabel();
+    notifyButton.addEventListener('click',async()=>{
+     try{
+      const {data:{session}}=await db.auth.getSession();
+      if(!session){location.href='index.html#accountPanel';return;}
+      if(!('Notification'in window)){notifyButton.textContent='المتصفح لا يدعم الإشعارات';return;}
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted'){notifyButton.textContent='اسمح بالإشعارات من إعدادات المتصفح';return;}
+      localStorage.setItem(notificationKey,'1');notifyButton.textContent='تم تفعيل إشعار عودة المنصة';
+     }catch(error){console.warn('Maintenance notification setup:',error);notifyButton.textContent='تعذر تفعيل الإشعار';}
+    });
+    const checkMaintenanceReturn=async()=>{
+     if(localStorage.getItem(notificationKey)!=='1'||!('Notification'in window)||Notification.permission!=='granted')return;
+     try{
+      const {data,error}=await db.rpc('get_public_maintenance_status');
+      if(error||!data||data.maintenance_enabled)return;
+      localStorage.removeItem(notificationKey);
+      new Notification('منصة داعم المواهب رجعت للعمل',{body:'تم فتح المنصة من جديد. نورتونا!'});
+      location.reload();
+     }catch(error){console.warn('Maintenance return check:',error);}
+    };
+    const returnCheckTimer=setInterval(checkMaintenanceReturn,60000);
+    window.addEventListener('pagehide',()=>clearInterval(returnCheckTimer),{once:true});
+    actions.append(loginLink,notifyButton);inner.appendChild(actions);
     if(data.maintenance_subtext){const sub=document.createElement('p');sub.className='sub';sub.textContent=data.maintenance_subtext;inner.appendChild(sub);}
     const divider=document.createElement('div');divider.className='divider';
     const dua=document.createElement('p');dua.className='dua';dua.textContent='بنراجع ونختبر كل حاجة علشان ترجع تتصفح الموقع براحة. شكرًا إنك مستنينا ❤️';
