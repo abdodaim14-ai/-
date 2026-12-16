@@ -129,14 +129,14 @@ function installPublicExperience(db){
     const style=document.createElement('style');
     style.textContent=`
     html.daa-maintenance-active,html.daa-maintenance-active body{overflow:hidden!important}
-    #daaMaintenanceScreen{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 50% 8%,#283326 0%,#111b18 32%,#080d12 72%);color:#f7f4e9;text-align:center;direction:rtl;isolation:isolate}
+    #daaMaintenanceScreen{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 50% 8%,#30250f 0%,#11100c 32%,#050609 76%);color:#f7f4e9;text-align:center;direction:rtl;isolation:isolate}
     #daaMaintenanceScreen:before,#daaMaintenanceScreen:after{content:"";position:absolute;z-index:-1;width:min(78vw,620px);aspect-ratio:1;border-radius:50%;border:1px solid #d9b85b22;box-shadow:0 0 0 34px #d9b85b08,0 0 0 70px #d9b85b05;animation:daaOrbit 18s linear infinite}
     #daaMaintenanceScreen:after{width:min(110vw,850px);animation-duration:28s;animation-direction:reverse}
     #daaMaintenanceScreen .glow{position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;background:#c9a64a22;filter:blur(75px);top:8%;right:8%;animation:daaFloat 7s ease-in-out infinite alternate}
-    #daaMaintenanceScreen .glow.two{top:auto;right:auto;bottom:4%;left:5%;background:#477d6328;animation-delay:-3s}
-    #daaMaintenanceScreen .inner{position:relative;width:min(100%,650px);max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(24px,5vw,48px);border:1px solid #d6b65d77;border-radius:30px;background:linear-gradient(145deg,#17221feF,#0b1116f5 68%);box-shadow:0 28px 100px #000b,inset 0 1px #ffffff12;backdrop-filter:blur(16px);animation:daaEnter .8s cubic-bezier(.2,.8,.2,1) both}
+    #daaMaintenanceScreen .glow.two{top:auto;right:auto;bottom:4%;left:5%;background:#b98b2b20;animation-delay:-3s}
+    #daaMaintenanceScreen .inner{position:relative;width:min(100%,650px);max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(24px,5vw,48px);border:1px solid #d6b65d77;border-radius:30px;background:linear-gradient(145deg,#1b170dF2,#080b10f7 68%);box-shadow:0 28px 100px #000b,inset 0 1px #ffffff12;backdrop-filter:blur(16px);animation:daaEnter .8s cubic-bezier(.2,.8,.2,1) both}
 
-    #daaMaintenanceScreen .story-visual{width:min(100%,470px);margin:0 auto 12px;padding:4px 12px;border-radius:22px;background:linear-gradient(180deg,#d6b65d0d,#173e301c);border:1px solid #d6b65d22;overflow:hidden}
+    #daaMaintenanceScreen .story-visual{width:min(100%,470px);margin:0 auto 12px;padding:4px 12px;border-radius:22px;background:linear-gradient(180deg,#d6b65d12,#3a2a0f1c);border:1px solid #d6b65d22;overflow:hidden}
     #daaMaintenanceScreen .story-visual svg{display:block;width:100%;height:auto;max-height:170px}
     #daaMaintenanceScreen .tech-body{transform-origin:280px 100px;animation:techBob 3.4s ease-in-out infinite}
     #daaMaintenanceScreen .tech-arm{transform-origin:305px 105px;animation:techWork 2.2s ease-in-out infinite}
