@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول | داعم المواهب</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--gold:#d4af37;--gold2:#f3dc91;--bg:#05070a;--panel:#11110d;--muted:#b9b2a0}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#302613 0%,#0c0d0d 42%,#030405 100%);color:#f8f3e6;font-family:Tahoma,Arial,sans-serif}.card{width:min(100%,470px);padding:clamp(22px,5vw,38px);border:1px solid #d4af3766;border-radius:25px;background:linear-gradient(145deg,#19160f,#080b10);box-shadow:0 25px 80px #000b;text-align:center}.logo{width:88px;height:88px;object-fit:contain;padding:5px;border-radius:50%;border:1px solid var(--gold);background:#f7edce;box-shadow:0 0 32px #d4af3730}.eyebrow{color:var(--gold2);font-size:12px;margin:12px 0 4px}.card h1{font-size:25px;color:var(--gold2);margin:8px 0}.intro{color:var(--muted);font-size:13px;line-height:1.9;margin:8px 0 20px}.mode{display:flex;gap:8px;margin:16px 0}.mode button,.submit,.back{border:1px solid #d4af3766;border-radius:11px;padding:11px 13px;background:#0b0d10;color:var(--gold2);font:inherit;cursor:pointer}.mode button{flex:1}.mode button.active,.submit{background:linear-gradient(135deg,#f5dfa0,#bd9132);color:#17120a;font-weight:800}.field{text-align:right;margin:12px 0}.field label{display:block;color:var(--gold2);font-size:13px;margin-bottom:7px}.field input{width:100%;padding:13px;border:1px solid #5a4a25;border-radius:11px;background:#07090c;color:white;font:inherit;outline:none}.field input:focus{border-color:var(--gold)}.submit{width:100%;margin-top:12px}.status{min-height:28px;color:var(--gold2);font-size:13px;line-height:1.8;margin-top:10px}.back{display:inline-block;text-decoration:none;margin-top:10px;font-size:13px}.fine{font-size:11px;color:#928a78;line-height:1.8;margin-top:17px}
+</style>
+</head>
+<body>
+<main class="card">
+<img class="logo" src="https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png" alt="شعار داعم المواهب">
+<div class="eyebrow">حسابك في منصة داعم المواهب</div>
+<h1>أهلاً بيك من جديد</h1>
+<p class="intro">سجّل الدخول أو أنشئ حسابك، وبعدها فعّل إشعار عودة المنصة علشان يوصلك تنبيه لما الصيانة تخلص.</p>
+<div class="mode"><button id="loginMode" class="active" type="button">تسجيل الدخول</button><button id="signupMode" type="button">إنشاء حساب</button></div>
+<form id="authForm">
+<div class="field" id="nameField" hidden><label for="displayName">الاسم الظاهر</label><input id="displayName" autocomplete="name" maxlength="80" placeholder="اسمك"></div>
+<div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل"></div>
+<button class="submit" id="submit" type="submit">تسجيل الدخول</button>
+</form>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<a class="back" href="index.html"><i class="bi bi-arrow-right"></i> العودة لشاشة الصيانة</a>
+<p class="fine">تنبيه: إشعار عودة المنصة يعمل أثناء بقاء صفحة المنصة مفتوحة في المتصفح بعد السماح بالإشعارات. لا نعد بإشعار فوري إذا أُغلقت الصفحة بالكامل.</p>
+</main>
+<script>
+(()=>{'use strict';
+const db=window.supabase.createClient('https://xkraqrjkimkdawlazjyl.supabase.co','sb_publishable_QXPRwlQsN2-5a-hy5ejKJA_2tmf7MJr');
+const $=id=>document.getElementById(id);let mode='login';
+function setMode(next){mode=next;$('loginMode').classList.toggle('active',mode==='login');$('signupMode').classList.toggle('active',mode==='signup');$('nameField').hidden=mode!=='signup';$('submit').textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';$('password').autocomplete=mode==='signup'?'new-password':'current-password';$('status').textContent='';}
+$('loginMode').addEventListener('click',()=>setMode('login'));$('signupMode').addEventListener('click',()=>setMode('signup'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('submit');button.disabled=true;$('status').textContent='جاري التحقق من بياناتك...';
+try{const email=$('email').value.trim(),password=$('password').value;
+if(mode==='signup'){const name=$('displayName').value.trim();if(!name)throw new Error('اكتب اسمك الظاهر.');const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name,full_name:name},emailRedirectTo:location.origin+'/index.html'}});if(error)throw error;if(!data.session){$('status').textContent='تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني، ثم ارجع وسجّل الدخول.';return;}}
+else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;}
+$('status').textContent='تم تسجيل الدخول بنجاح. هنرجعك لشاشة الصيانة لتفعيل الإشعار.';setTimeout(()=>location.href='index.html',700);
+}catch(error){$('status').textContent=error?.message||'تعذر إكمال تسجيل الدخول.';}finally{button.disabled=false;}
+});
+db.auth.getSession().then(({data})=>{if(data?.session)location.href='index.html';});
+})();
+</script>
+</body></html>
