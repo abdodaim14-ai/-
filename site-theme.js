@@ -205,7 +205,7 @@ function installPublicExperience(db){
    }
    await welcome();
   }).catch(async error=>{console.warn('Public experience setup:',error?.message||error);await welcome();});
- }else if(storyPage){welcome();}
+ }else if(ghazawatPage){welcome();}
 }
 function start(){
  if(!window.supabase?.createClient){
