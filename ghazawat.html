@@ -67,5 +67,5 @@ $('close').onclick=()=>$('modal').classList.remove('open');$('modal').addEventLi
 $('search').addEventListener('input',render);document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeKind=b.dataset.kind;render()}));
 fetch('./ghazawat-data.json').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(d=>{all=d.events||[];renderToday();render()}).catch(()=>{$('todayTitle').textContent='تعذر تحميل الموسوعة';$('todayText').textContent='حدّث الصفحة بعد قليل أو تحقق من اتصال الإنترنت.';$('count').textContent='تعذر تحميل سجل الأحداث.'});
 </script>
-<script src="site-theme.js?v=20261216-profile-menu"></script>
+<script src="site-theme.js?v=20261216-maintenance-return"></script>
 </body></html>
