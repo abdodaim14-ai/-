@@ -208,23 +208,48 @@ function installPublicExperience(db){
  }else if(ghazawatPage){welcome();}
 }
 function installOwnerAccountControls(db){
- if(document.getElementById('navUserChip')||location.pathname.toLowerCase().endsWith('/admin.html'))return;
+ if(location.pathname.toLowerCase().endsWith('/admin.html'))return;
+ if(document.getElementById('daaProfileMenu'))return;
  const style=document.createElement('style');
- style.textContent='#daaAccountDock{position:fixed;z-index:99990;top:14px;left:14px;display:flex;align-items:center;gap:7px;direction:rtl;font-family:inherit}#daaAccountDock .daa-account-pill{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #d4af3788;border-radius:999px;background:linear-gradient(135deg,#17140d,#070707);color:#f4dc91;box-shadow:0 7px 24px #0009;text-decoration:none;font-size:11px}#daaAccountDock img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid #d4af37;background:#111}#daaAccountDock .daa-account-copy{display:grid;line-height:1.3}#daaAccountDock b{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#daaAccountDock small{font-size:9px;color:#d8bd68}#daaAccountDock button{border:1px solid #d4af3788;border-radius:999px;background:#111;color:#f4dc91;padding:9px 11px;font:inherit;font-size:11px;cursor:pointer}#daaAccountDock [hidden]{display:none!important}@media(max-width:600px){#daaAccountDock{top:auto;bottom:12px;left:10px}#daaAccountDock .daa-account-pill{padding:5px 8px}#daaAccountDock img{width:28px;height:28px}}';
+ style.textContent=`
+ #daaProfileMenu{position:fixed;z-index:999990;top:14px;left:14px;direction:rtl;font-family:inherit}
+ #daaProfileMenu .daa-profile-trigger{width:48px;height:48px;padding:0;border:2px solid #d4af37;border-radius:50%;background:#111;box-shadow:0 7px 24px #0009;cursor:pointer;display:grid;place-items:center;overflow:hidden}
+ #daaProfileMenu .daa-profile-trigger img{width:100%;height:100%;object-fit:cover}
+ #daaProfileMenu .daa-profile-trigger:focus-visible,#daaProfileMenu a:focus-visible,#daaProfileMenu button:focus-visible{outline:2px solid #f5dc8b;outline-offset:3px}
+ #daaProfileMenu .daa-profile-pop{position:absolute;top:58px;left:0;width:min(285px,calc(100vw - 28px));padding:12px;border:1px solid #d4af3788;border-radius:18px;background:linear-gradient(145deg,#19160f,#080a0d);box-shadow:0 18px 55px #000b;display:none}
+ #daaProfileMenu.open .daa-profile-pop{display:block}
+ #daaProfileMenu .daa-profile-head{display:flex;align-items:center;gap:10px;padding:7px 7px 12px;border-bottom:1px solid #d4af3738;margin-bottom:8px}
+ #daaProfileMenu .daa-profile-head img{width:42px;height:42px;border:1px solid #d4af37;border-radius:50%;object-fit:cover}
+ #daaProfileMenu .daa-profile-head span{display:grid;min-width:0;line-height:1.45}
+ #daaProfileMenu .daa-profile-head b{font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+ #daaProfileMenu .daa-profile-head small{font-size:10px;color:#d8bd68}
+ #daaProfileMenu .daa-profile-pop a,#daaProfileMenu .daa-profile-pop button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#f3e6bf;text-decoration:none;font:inherit;font-size:12px;text-align:right;cursor:pointer}
+ #daaProfileMenu .daa-profile-pop a:hover,#daaProfileMenu .daa-profile-pop button:hover{background:#d4af371c}
+ #daaProfileMenu .daa-profile-pop [hidden]{display:none!important}
+ #daaProfileMenu .daa-profile-divider{height:1px;background:#d4af3730;margin:6px 2px}
+ @media(max-width:600px){#daaProfileMenu{top:auto;bottom:14px;left:12px}#daaProfileMenu .daa-profile-pop{top:auto;bottom:58px;left:0}}
+ `;
  document.head.appendChild(style);
- const dock=document.createElement('div');dock.id='daaAccountDock';dock.innerHTML='<div class="daa-account-pill" id="daaAccountPill" hidden><img id="daaAccountAvatar" alt="الصورة الشخصية"><span class="daa-account-copy"><b id="daaAccountName">حسابي</b><small>مسجل الدخول</small></span></div><a class="daa-account-pill" id="daaOwnerDashboard" href="admin.html" hidden><i class="bi bi-gem"></i> لوحة المالك</a><button type="button" id="daaAccountLogout" hidden><i class="bi bi-box-arrow-right"></i> خروج</button>';
- document.body.appendChild(dock);
+ const root=document.createElement('div');root.id='daaProfileMenu';
+ root.innerHTML='<button class="daa-profile-trigger" id="daaProfileTrigger" type="button" aria-label="فتح قائمة الحساب" aria-expanded="false"><img id="daaProfileTriggerImage" alt=""></button><section class="daa-profile-pop" id="daaProfilePopover" aria-label="قائمة الحساب"><div class="daa-profile-head"><img id="daaProfileMenuImage" alt=""><span><b id="daaProfileMenuName">حسابي</b><small id="daaProfileMenuStatus">غير مسجل الدخول</small></span></div><a href="profile.html" id="daaMyProfile"><i class="bi bi-person-circle"></i> عرض ملفي الشخصي</a><a href="admin.html" id="daaOwnerDashboard" hidden><i class="bi bi-gem"></i> لوحة تحكم المالك</a><div class="daa-profile-divider"></div><button type="button" id="daaAccountLogout" hidden><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button><a href="index.html" id="daaLoginLink" hidden><i class="bi bi-box-arrow-in-right"></i> تسجيل الدخول</a></section>';
+ document.body.appendChild(root);
  const fallback='https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png';
- const pill=dock.querySelector('#daaAccountPill'),avatar=dock.querySelector('#daaAccountAvatar'),name=dock.querySelector('#daaAccountName'),owner=dock.querySelector('#daaOwnerDashboard'),logout=dock.querySelector('#daaAccountLogout');
+ const trigger=root.querySelector('#daaProfileTrigger'),triggerImage=root.querySelector('#daaProfileTriggerImage'),menuImage=root.querySelector('#daaProfileMenuImage'),name=root.querySelector('#daaProfileMenuName'),status=root.querySelector('#daaProfileMenuStatus'),owner=root.querySelector('#daaOwnerDashboard'),logout=root.querySelector('#daaAccountLogout'),profileLink=root.querySelector('#daaMyProfile'),login=root.querySelector('#daaLoginLink');
+ const setOpen=open=>{root.classList.toggle('open',open);trigger.setAttribute('aria-expanded',String(open));};
+ trigger.addEventListener('click',()=>setOpen(!root.classList.contains('open')));
+ document.addEventListener('click',e=>{if(!root.contains(e.target))setOpen(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
  const render=async session=>{
   const user=session?.user||null;
-  pill.hidden=!user;logout.hidden=!user;owner.hidden=true;
-  if(!user)return;
-  name.textContent=user.user_metadata?.display_name||user.user_metadata?.full_name||user.email||'حسابي';
-  avatar.src=user.user_metadata?.avatar_url||user.user_metadata?.picture||fallback;
+  owner.hidden=true;logout.hidden=!user;profileLink.hidden=!user;login.hidden=!!user;
+  if(!user){name.textContent='زائر';status.textContent='سجّل الدخول للوصول إلى ملفك';triggerImage.src=fallback;menuImage.src=fallback;return;}
+  name.textContent=user.user_metadata?.display_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email||'حسابي';
+  status.textContent='مسجل الدخول';
+  const avatarUrl=user.user_metadata?.avatar_url||user.user_metadata?.picture||fallback;
+  triggerImage.src=avatarUrl;menuImage.src=avatarUrl;
   try{
    const {data:profile}=await db.from('profiles').select('avatar_url,display_name').eq('id',user.id).maybeSingle();
-   if(profile?.avatar_url)avatar.src=profile.avatar_url;
+   if(profile?.avatar_url){triggerImage.src=profile.avatar_url;menuImage.src=profile.avatar_url;}
    if(profile?.display_name)name.textContent=profile.display_name;
   }catch(e){console.warn('Account profile:',e?.message||e);}
   try{const {data,error}=await db.rpc('admin_check_access');if(error)throw error;owner.hidden=!(data?.allowed===true&&data?.is_owner===true);}
@@ -232,7 +257,8 @@ function installOwnerAccountControls(db){
  };
  db.auth.getSession().then(({data,error})=>{if(!error)render(data?.session||null);});
  db.auth.onAuthStateChange((_event,session)=>{render(session);});
- logout.addEventListener('click',async()=>{logout.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;}catch(e){alert('تعذر تسجيل الخروج: '+(e?.message||'خطأ غير معروف'));}finally{logout.disabled=false;}});
+ owner.addEventListener('click',()=>setOpen(false));profileLink.addEventListener('click',()=>setOpen(false));login.addEventListener('click',()=>setOpen(false));
+ logout.addEventListener('click',async()=>{logout.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;setOpen(false);}catch(e){alert('تعذر تسجيل الخروج: '+(e?.message||'خطأ غير معروف'));}finally{logout.disabled=false;}});
 }
 function start(){
  if(!window.supabase?.createClient){
