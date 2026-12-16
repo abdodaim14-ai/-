@@ -100,8 +100,8 @@ function installSupportWidget(db){
 function installPublicExperience(db){
  const currentPath=location.pathname.toLowerCase();
  const adminPage=currentPath.endsWith('/admin.html');
- const storyPage=currentPath.endsWith('/story.html');
- const maintenanceExempt=adminPage||storyPage;
+ const ghazawatPage=currentPath.endsWith('/ghazawat.html');
+ const maintenanceExempt=adminPage||ghazawatPage;
  const welcome=async()=>{
   if(adminPage)return;
   try{
