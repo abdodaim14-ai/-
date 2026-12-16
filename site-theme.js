@@ -207,6 +207,33 @@ function installPublicExperience(db){
   }).catch(async error=>{console.warn('Public experience setup:',error?.message||error);await welcome();});
  }else if(ghazawatPage){welcome();}
 }
+function installOwnerAccountControls(db){
+ if(document.getElementById('navUserChip')||location.pathname.toLowerCase().endsWith('/admin.html'))return;
+ const style=document.createElement('style');
+ style.textContent='#daaAccountDock{position:fixed;z-index:99990;top:14px;left:14px;display:flex;align-items:center;gap:7px;direction:rtl;font-family:inherit}#daaAccountDock .daa-account-pill{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #d4af3788;border-radius:999px;background:linear-gradient(135deg,#17140d,#070707);color:#f4dc91;box-shadow:0 7px 24px #0009;text-decoration:none;font-size:11px}#daaAccountDock img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid #d4af37;background:#111}#daaAccountDock .daa-account-copy{display:grid;line-height:1.3}#daaAccountDock b{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#daaAccountDock small{font-size:9px;color:#d8bd68}#daaAccountDock button{border:1px solid #d4af3788;border-radius:999px;background:#111;color:#f4dc91;padding:9px 11px;font:inherit;font-size:11px;cursor:pointer}#daaAccountDock [hidden]{display:none!important}@media(max-width:600px){#daaAccountDock{top:auto;bottom:12px;left:10px}#daaAccountDock .daa-account-pill{padding:5px 8px}#daaAccountDock img{width:28px;height:28px}}';
+ document.head.appendChild(style);
+ const dock=document.createElement('div');dock.id='daaAccountDock';dock.innerHTML='<div class="daa-account-pill" id="daaAccountPill" hidden><img id="daaAccountAvatar" alt="الصورة الشخصية"><span class="daa-account-copy"><b id="daaAccountName">حسابي</b><small>مسجل الدخول</small></span></div><a class="daa-account-pill" id="daaOwnerDashboard" href="admin.html" hidden><i class="bi bi-gem"></i> لوحة المالك</a><button type="button" id="daaAccountLogout" hidden><i class="bi bi-box-arrow-right"></i> خروج</button>';
+ document.body.appendChild(dock);
+ const fallback='https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png';
+ const pill=dock.querySelector('#daaAccountPill'),avatar=dock.querySelector('#daaAccountAvatar'),name=dock.querySelector('#daaAccountName'),owner=dock.querySelector('#daaOwnerDashboard'),logout=dock.querySelector('#daaAccountLogout');
+ const render=async session=>{
+  const user=session?.user||null;
+  pill.hidden=!user;logout.hidden=!user;owner.hidden=true;
+  if(!user)return;
+  name.textContent=user.user_metadata?.display_name||user.user_metadata?.full_name||user.email||'حسابي';
+  avatar.src=user.user_metadata?.avatar_url||user.user_metadata?.picture||fallback;
+  try{
+   const {data:profile}=await db.from('profiles').select('avatar_url,display_name').eq('id',user.id).maybeSingle();
+   if(profile?.avatar_url)avatar.src=profile.avatar_url;
+   if(profile?.display_name)name.textContent=profile.display_name;
+  }catch(e){console.warn('Account profile:',e?.message||e);}
+  try{const {data,error}=await db.rpc('admin_check_access');if(error)throw error;owner.hidden=!(data?.allowed===true&&data?.is_owner===true);}
+  catch(e){owner.hidden=true;console.warn('Owner permission check:',e?.message||e);}
+ };
+ db.auth.getSession().then(({data,error})=>{if(!error)render(data?.session||null);});
+ db.auth.onAuthStateChange((_event,session)=>{render(session);});
+ logout.addEventListener('click',async()=>{logout.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;}catch(e){alert('تعذر تسجيل الخروج: '+(e?.message||'خطأ غير معروف'));}finally{logout.disabled=false;}});
+}
 function start(){
  if(!window.supabase?.createClient){
   if(document.getElementById('daa-supabase-loader'))return;
@@ -215,6 +242,7 @@ function start(){
  }
  const db=window.supabase.createClient(URL,KEY);
  installSupportWidget(db);
+ installOwnerAccountControls(db);
  installPublicExperience(db);
  db.rpc('get_public_site_design').then(({data,error})=>{
   if(error||!data)return;
