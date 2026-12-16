@@ -982,6 +982,10 @@
 </style>
 <link rel="stylesheet" href="site-redesign.css?v=20261214-1">
 <link rel="stylesheet" href="site-luxury.css?v=20261214-15">
+
+<style id="owner-account-nav-styles">
+.social-header{gap:12px}.nav-account-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.owner-dashboard-link,.nav-user-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:6px 11px;background:linear-gradient(135deg,#17140d,#080a0d);color:#f2d77e;text-decoration:none;box-shadow:0 5px 18px #0007;font-size:12px}.owner-dashboard-link{font-weight:800}.owner-dashboard-link:hover{border-color:#f5dc8b;transform:translateY(-1px)}.nav-user-chip img{width:31px;height:31px;border-radius:50%;border:1px solid #d4af37;object-fit:cover;background:#090909}.nav-user-chip span{display:grid;text-align:right;line-height:1.35}.nav-user-chip b{font-size:11px;color:#fff;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav-user-chip small{font-size:9px;color:#d9bd68}.nav-account-tools [hidden]{display:none!important}@media(max-width:760px){.social-header{flex-wrap:wrap}.nav-account-tools{width:100%;order:3}.owner-dashboard-link,.nav-user-chip{font-size:11px}}
+</style>
 </head>
 <body>
 
@@ -1104,6 +1108,11 @@
     <a href="messages.html" aria-label="الرسائل" title="الرسائل"><i class="bi bi-chat-dots-fill"></i><span>الرسائل</span></a>
     <a href="posts.html" aria-label="المنشورات" title="المنشورات"><i class="bi bi-grid-3x3-gap-fill"></i><span>المنشورات</span></a>
     <a href="donate.html" aria-label="التبرع" title="التبرع"><i class="bi bi-heart-fill"></i><span>التبرع</span></a>
+  
+    <div class="nav-account-tools" aria-label="حالة الحساب">
+      <a id="ownerDashboardLink" class="owner-dashboard-link" href="admin.html" hidden><i class="bi bi-gem"></i><span>لوحة المالك</span></a>
+      <div id="navUserChip" class="nav-user-chip" hidden><img id="navUserAvatar" src="https://i.postimg.cc/0yZxfgx2/Picsart-26-01-13-17-01-28-072.png" alt="الصورة الشخصية"><span><b id="navUserName">حسابي</b><small><i class="bi bi-shield-check"></i> مسجل الدخول</small></span></div>
+    </div>
   </nav>
   
 </header>
@@ -2342,6 +2351,8 @@
     const { data, error } = await supabaseClient.from('profiles').select('avatar_url, display_name').eq('id', user.id).maybeSingle();
     if (error) { console.warn('Profile read:', error.message); }
     if (data?.avatar_url) profileAvatar.src = data.avatar_url;
+    const navAvatar=$('navUserAvatar');if(navAvatar)navAvatar.src=data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||fallbackAvatar;
+    const navName=$('navUserName');if(navName)navName.textContent=data?.display_name||user.user_metadata?.display_name||user.user_metadata?.full_name||user.email||'حسابي';
     else {
       const providerPic = user.user_metadata?.avatar_url || user.user_metadata?.picture;
       profileAvatar.src = providerPic || fallbackAvatar;
@@ -2776,6 +2787,14 @@
   }
 
 
+  async function refreshOwnerDashboardAccess(){
+    const link=$('ownerDashboardLink');if(!link)return;
+    link.hidden=true;
+    if(!currentUser||!supabaseClient)return;
+    try{const {data,error}=await supabaseClient.rpc('admin_check_access');if(error)throw error;link.hidden=!(data?.allowed===true&&data?.is_owner===true);}
+    catch(error){console.warn('Owner dashboard access check:',error?.message||error);link.hidden=true;}
+  }
+
   function renderSession(session) {
     currentUser = session?.user || null;
     authReady = true;
@@ -2784,6 +2803,9 @@
       $('accountPanel')?.classList.add('authenticated-hidden');
       const floatingLogout = $('floatingLogoutBtn'); if (floatingLogout) floatingLogout.hidden = false;
       authButtons.hidden = true; $('emailAuthForm').hidden = true; $('authModeSwitch').hidden = true;
+      const navChip=$('navUserChip');if(navChip)navChip.hidden=false;
+      const navName=$('navUserName');if(navName)navName.textContent=currentUser.user_metadata?.display_name||currentUser.user_metadata?.full_name||currentUser.email||'حسابي';
+      refreshOwnerDashboardAccess();
       logoutBtn.hidden = false; authUser.hidden = false; profileTools.hidden = false;
       const display = currentUser.user_metadata?.display_name || currentUser.user_metadata?.full_name || currentUser.email || 'حسابك';
       authUser.textContent = 'أهلاً بك، ' + display + (currentUser.email ? ' — ' + currentUser.email : '');
@@ -2794,6 +2816,8 @@
       $('accountPanel')?.classList.remove('authenticated-hidden');
       const floatingLogout = $('floatingLogoutBtn'); if (floatingLogout) floatingLogout.hidden = true;
       authButtons.hidden = false; $('emailAuthForm').hidden = false; $('authModeSwitch').hidden = false;
+      const navChip=$('navUserChip');if(navChip)navChip.hidden=true;
+      const ownerLink=$('ownerDashboardLink');if(ownerLink)ownerLink.hidden=true;
       logoutBtn.hidden = true; authUser.hidden = true; profileTools.hidden = true;
       authIntro.textContent = 'أنشئ حسابك أو سجّل الدخول للوصول إلى خدمات المنصة';
       profileAvatar.src = fallbackAvatar;
