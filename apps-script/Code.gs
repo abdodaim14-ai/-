@@ -42,7 +42,7 @@ function doPost(e) {
       const publicNote = String(p.publicNote || "").trim().slice(0, 1200);
       if (status === "مرفوض" && !note) throw new Error("اكتب سبب الرفض حتى يعرف المتقدم المطلوب تعديله.");
       if (status === "تم تحديد موعد النشر" && !scheduledAt) throw new Error("حدد موعد النشر أولاً.");
-      if (status === "تم النشر" && publishedUrl && !/^https?:\/\//i.test(publishedUrl)) throw new Error("رابط النشر غير صحيح.");
+      if (status === "تم النشر" && publishedUrl && !/^https:\/\//i.test(publishedUrl)) throw new Error("رابط النشر غير صحيح.");
       const now = new Date();
       const previousStatus = String(sheet.getRange(rowNumber, 12).getValue() || DAA_DEFAULT_STATUS);
       let history = [];
