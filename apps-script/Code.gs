@@ -59,9 +59,12 @@ function doPost(e) {
       sheet.getRange(rowNumber, 17).setValue(status === "مرفوض" ? note : publicNote);
       sheet.getRange(rowNumber, 18, 1, 4).setValues([[JSON.stringify(history), scheduledAt, publishedUrl, publicNote]]);
       const applicantUserId = String(sheet.getRange(rowNumber, 16).getValue() || "").trim();
-      // لا ننتظر طلبات الإشعارات الخارجية أثناء حفظ الحالة؛ تحديث Google Sheets هو العملية الأساسية.
-      // تتولى لوحة الإدارة إرسال الإشعار بعد تأكيد الحفظ حتى لا يتعطل تغيير المرحلة بسبب خدمة الإشعارات.
-      return daaJson_({success:true, requestId:p.requestId, status, notificationPending:!!applicantUserId, history});
+      // إرسال إشعار الجهاز من الخادم بعد حفظ الحالة، دون الاعتماد على بقاء صفحة الإدارة مفتوحة.
+      // فشل الإشعار لا يلغي حفظ المرحلة ولا يوقف سير الطلب.
+      const pushSent = applicantUserId
+        ? daaSendApplicantPush_(p.access_token, applicantUserId, status, note, requestId, publishedUrl, publicNote, scheduledAt)
+        : false;
+      return daaJson_({success:true, requestId:p.requestId, status, notificationPending:!!applicantUserId && !pushSent, pushSent, history});
     }
 
     if (p.action === "replace") {
@@ -236,6 +239,54 @@ function daaSendApplicantNotification_(token, userId, status, note, requestId, a
     });
     return fallback.getResponseCode() >= 200 && fallback.getResponseCode() < 300;
   } catch (_) { return false; }
+}
+
+
+/**
+ * يرسل إشعار Web Push لصاحب الطلب فقط.
+ * يعتمد على Edge Function التي تتحقق من جلسة المدير وتستخدم مفاتيح VAPID المخزنة في أسرار Supabase.
+ */
+function daaSendApplicantPush_(accessToken, userId, status, note, requestId, publishedUrl, publicNote, scheduledAt) {
+  if (!accessToken || !userId) return false;
+  const trackingUrl = "https://abdodaim14-ai.github.io/-/track.html?id=" + encodeURIComponent(requestId);
+  const messages = {
+    "تم استلام الطلب": ["تم استلام تلاوتك", "وصلتنا تلاوتك بنجاح، وبدأت رحلتنا معًا. شكرًا لثقتك في داعم المواهب."],
+    "تم قبول الطلب": ["مبروك! تم قبول تلاوتك", "تم قبول طلبك. ربنا يبارك في صوتك ويجعل تلاوتك أثرًا طيبًا."],
+    "جاري تجهيز التلاوة": ["بدأ تجهيز تلاوتك", "بدأنا تجهيز تلاوتك بعناية. نسأل الله أن يكتب لك الأجر والقبول."],
+    "جاري المونتاج والهندسة الصوتية": ["تلاوتك في مرحلة الهندسة الصوتية", "نعمل الآن على المونتاج والهندسة الصوتية لتخرج تلاوتك بأفضل صورة."],
+    "تم تحديد موعد النشر": ["تم تحديد موعد نشر تلاوتك", "تم تحديد موعد نشر تلاوتك: " + (scheduledAt || "قريبًا") + ". استعد لمشاركة الخير."],
+    "تم النشر": ["تلاوتك نُشرت الآن", "الحمد لله، تم نشر تلاوتك. اضغط على «مشاهدة المنشور» لفتحها."]
+  };
+  let item = messages[status] || ["تحديث طلب التلاوة", "تم تحديث حالة طلبك إلى: " + status + "."];
+  let title = item[0];
+  let body = item[1];
+  if (status === "مرفوض" || status === "مطلوب تعديل") {
+    title = "مطلوب تعديل في طلب التلاوة";
+    body = "طلبك يحتاج إلى تعديل: " + (note || "راجع صفحة التتبع لمعرفة التفاصيل.");
+  }
+  if (publicNote) body += "\\n\\nرسالة من فريق داعم المواهب: " + publicNote;
+  const targetUrl = status === "تم النشر" && /^https:\\/\\//i.test(publishedUrl || "")
+    ? publishedUrl
+    : trackingUrl;
+  try {
+    const response = UrlFetchApp.fetch(DAA_SUPABASE_URL + "/functions/v1/send-community-push", {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({user_id:userId, title:title, body:body, url:targetUrl}),
+      headers: {apikey:DAA_SUPABASE_KEY, Authorization:"Bearer " + accessToken},
+      muteHttpExceptions: true
+    });
+    const code = response.getResponseCode();
+    if (code >= 200 && code < 300) {
+      const result = JSON.parse(response.getContentText() || "{}");
+      return result.success === true && Number(result.sent || 0) > 0;
+    }
+    console.warn("Applicant push failed. HTTP " + code + ": " + response.getContentText().slice(0, 500));
+    return false;
+  } catch (error) {
+    console.warn("Applicant push exception: " + String(error));
+    return false;
+  }
 }
 
 function daaFindRequestRow_(sheet, requestId) {
