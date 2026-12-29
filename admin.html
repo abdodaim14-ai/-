@@ -199,14 +199,7 @@ async function sendRequestStatusNotification(saved,status,note,scheduledAt,publi
  const title='تحديث طلبك: '+status;
  const {error}=await db.rpc('admin_send_notification',{p_target_user_id:userId,p_title:title,p_body:body});
  if(error)throw error;
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session?.access_token){console.warn('تم حفظ الإشعار داخل المنصة لكن لا توجد جلسة لإرسال إشعار الجهاز.');return true;}
- const {data:pushData,error:pushError}=await db.functions.invoke('send-community-push',{
-  headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
-  body:{user_id:userId,title,body,url:trackingUrl}
- });
- if(pushError)console.warn('تعذر إرسال إشعار الجهاز:',pushError.message);
- else console.info('Quran request push result:',pushData);
+ // Web Push is sent by Apps Script after the request status is safely stored.
  return true;
 }
 async function submitRequestArchive(requestId,archived){

@@ -983,7 +983,23 @@
 <link rel="stylesheet" href="site-redesign.css?v=20261214-1">
 <link rel="stylesheet" href="site-luxury.css?v=20261214-15">
 
-</head>
+
+<style id="daa-push-welcome-style">
+.push-welcome[hidden]{display:none!important}
+.push-welcome{position:fixed;inset:0;z-index:300000;display:grid;place-items:center;padding:20px;background:rgba(1,4,8,.82);backdrop-filter:blur(12px);animation:daaPushFade .25s ease}
+.push-welcome-card{width:min(100%,440px);padding:30px 24px;text-align:center;border:1px solid rgba(212,175,55,.55);border-radius:26px;background:linear-gradient(145deg,#171b22,#080b10);box-shadow:0 28px 90px #000b;color:#f6f2e7}
+.push-welcome-icon{width:66px;height:66px;margin:0 auto 15px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(135deg,#ffe58a,#bd8e24);color:#17120a;font-size:27px;box-shadow:0 0 28px #d4af3740}
+.push-welcome-kicker{margin:0;color:#e7c96e;font-size:13px;font-weight:700}
+.push-welcome-card h2{margin:7px 0 10px;color:#ffe49a;font-size:25px}
+.push-welcome-card>p:not(.push-welcome-kicker){margin:0;color:#c8ced8;line-height:1.9;font-size:14px}
+.push-welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 13px}
+.push-welcome-actions button{min-height:48px;border-radius:13px;font:inherit;font-weight:800;cursor:pointer}
+#pushWelcomeEnable{border:0;background:linear-gradient(135deg,#ffe58a,#bd8e24);color:#17120a}
+#pushWelcomeLater{border:1px solid #66552c;background:#151922;color:#f0d78c}
+.push-welcome-card small{display:block;color:#9ca6b4;line-height:1.7;font-size:11px}
+@keyframes daaPushFade{from{opacity:0}to{opacity:1}}
+@media(max-width:420px){.push-welcome-card{padding:25px 18px}.push-welcome-card h2{font-size:22px}}
+</style></head>
 <body>
 
 <div id="fb-root"></div>
@@ -1000,6 +1016,19 @@
 <button id="floatingNotifyBtn" class="floating-notification-btn animate__animated animate__bounceIn" title="تفعيل إشعارات المجتمع" aria-label="تفعيل إشعارات المجتمع" type="button">
     <i class="bi bi-bell-fill"></i>
 </button>
+<div id="pushWelcome" class="push-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="pushWelcomeTitle">
+  <div class="push-welcome-card">
+    <div class="push-welcome-icon"><i class="bi bi-bell-fill"></i></div>
+    <p class="push-welcome-kicker">خليك قريب من رحلتك القرآنية</p>
+    <h2 id="pushWelcomeTitle">ما يفوتكش أي تحديث</h2>
+    <p>فعّل الإشعارات علشان يوصلك تلقائيًا كل جديد عن حالة تلاوتك، وموعد نشرها، ورابطها أول ما تنزل.</p>
+    <div class="push-welcome-actions">
+      <button id="pushWelcomeEnable" type="button">تفعيل الإشعارات</button>
+      <button id="pushWelcomeLater" type="button">ليس الآن</button>
+    </div>
+    <small>تقدر تغيّر قرارك بعدين من زر الجرس داخل الموقع. مش هنرسل إشعارات من غير موافقتك.</small>
+  </div>
+</div>
 
 <!-- Custom Surah Picker Modal with Live Search -->
 <div id="surahSearchModal">
@@ -1779,7 +1808,7 @@
     function checkNotificationPermission() {
         if (!floatingNotifyBtn) return;
         // لا نطلب الإذن تلقائيًا؛ نظهر الزر ليختار المستخدم التفعيل بنفسه.
-        floatingNotifyBtn.style.display = ("Notification" in window && Notification.permission !== 'denied') ? 'flex' : 'none';
+        floatingNotifyBtn.style.display = ("Notification" in window && Notification.permission === 'default') ? 'flex' : 'none';
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -2962,5 +2991,34 @@
 
 <script src="site-theme.js?v=20261216-maintenance-return"></script>
 <script src="site-luxury.js?v=20261214-14"></script>
-</body>
+
+<script id="daa-push-welcome-boot">
+(() => {
+  const key = 'daa-push-welcome-choice-v1';
+  const init = () => {
+    const modal = document.getElementById('pushWelcome');
+    const enable = document.getElementById('pushWelcomeEnable');
+    const later = document.getElementById('pushWelcomeLater');
+    const bell = document.getElementById('floatingNotifyBtn');
+    if (!modal || !enable || !later || !bell) return;
+    let choice = '';
+    try { choice = localStorage.getItem(key) || ''; } catch (_) {}
+    if (choice || !('Notification' in window) || Notification.permission !== 'default') return;
+    window.setTimeout(() => { modal.hidden = false; }, 1100);
+    const close = () => { modal.hidden = true; };
+    later.addEventListener('click', () => {
+      try { localStorage.setItem(key, 'later'); } catch (_) {}
+      close();
+    }, { once: true });
+    enable.addEventListener('click', () => {
+      try { localStorage.setItem(key, 'accepted'); } catch (_) {}
+      close();
+      bell.click();
+    }, { once: true });
+    modal.addEventListener('click', event => { if (event.target === modal) close(); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script></body>
 </html>

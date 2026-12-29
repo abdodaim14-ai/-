@@ -1,7 +1,7 @@
 name: Build Android APK and Windows EXE
 on:
   push:
-    branches: [main]
+    branches: [main, feat/reader-push-and-app]
     paths:
       - "package.json"
       - "capacitor.config.json"
