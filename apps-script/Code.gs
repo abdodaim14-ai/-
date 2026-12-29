@@ -106,11 +106,54 @@ function doPost(e) {
       p.AyahFrom || "", p.AyahTo || "", p.PageFrom || "", p.PageTo || "",
       photoUrl, audioUrl, requestId, DAA_DEFAULT_STATUS, "", new Date(), 0, String(p.UserId || "").trim(), ""
     ]);
-    return daaJson_({success:true, requestId, status:DAA_DEFAULT_STATUS});
+    // Notify the platform owner only after the request is safely stored.
+    const ownerPushSent = daaSendNewRequestAdminPush_(name, surah, requestId);
+    return daaJson_({success:true, requestId, status:DAA_DEFAULT_STATUS, adminNotificationSent:ownerPushSent});
   } catch (error) {
     return daaJson_({success:false, message:String(error && error.message || error)});
   } finally {
     try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+
+/**
+ * Sends a new-request alert to the configured admin device subscriptions.
+ * Configure DAA_NEW_REQUEST_SECRET and DAA_ADMIN_USER_ID in Script Properties.
+ */
+function daaSendNewRequestAdminPush_(readerName, surah, requestId) {
+  const secret = PropertiesService.getScriptProperties().getProperty("DAA_NEW_REQUEST_SECRET");
+  const adminUserId = PropertiesService.getScriptProperties().getProperty("DAA_ADMIN_USER_ID");
+  if (!secret || !adminUserId) {
+    console.warn("New-request push is not configured: missing script properties.");
+    return false;
+  }
+  try {
+    const response = UrlFetchApp.fetch(DAA_SUPABASE_URL + "/functions/v1/send-community-push", {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({
+        action: "new_request",
+        reader_name: String(readerName || "قارئ جديد").slice(0, 100),
+        surah: String(surah || "غير محددة").slice(0, 100),
+        request_id: String(requestId || "").slice(0, 100)
+      }),
+      headers: {
+        apikey: DAA_SUPABASE_KEY,
+        "x-new-request-secret": secret
+      },
+      muteHttpExceptions: true
+    });
+    const status = response.getResponseCode();
+    if (status < 200 || status >= 300) {
+      console.error("New-request notification failed: HTTP " + status + " " + response.getContentText().slice(0, 300));
+      return false;
+    }
+    const result = JSON.parse(response.getContentText() || "{}");
+    return !!result.success && Number(result.sent || 0) > 0;
+  } catch (error) {
+    console.error("New-request notification error: " + String(error));
+    return false;
   }
 }
 
