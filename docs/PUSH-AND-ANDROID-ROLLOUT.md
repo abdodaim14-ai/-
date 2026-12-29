@@ -1,0 +1,42 @@
+# Push notifications and Android app implementation
+
+This feature is being developed on `feat/reader-push-and-app`. The production `main` branch and the live Supabase database are not changed by this branch.
+
+## What is already present in the platform
+
+- The site already has a Web Push subscription flow using `community-push/sw.js`.
+- Browser subscriptions are stored per account in `public.user_push_subscriptions` (RLS enabled).
+- The active `send-community-push` Edge Function validates the caller's Supabase session and admin permission before sending a targeted push.
+- The Android shell is a Capacitor app configured to load the live site URL. Web interface changes therefore appear in the installed app without rebuilding the APK.
+
+## Changes in this branch
+
+- A first-visit consent dialog explains request updates and offers explicit **تفعيل الإشعارات** / **ليس الآن** actions. The browser permission prompt is still triggered only after the user taps enable.
+- The Apps Script request-review handler sends the push from the server after the Google Sheet row has been saved. The browser no longer sends a second copy, so the admin tab does not need to remain open for push delivery.
+- Published request notifications target the actual HTTPS publication URL and include a **مشاهدة المنشور** notification action where the platform supports notification actions.
+- The Edge Function source is now tracked in this repository for review and deployment.
+
+## Required activation steps before production use
+
+1. Deploy the updated `supabase/functions/send-community-push/index.ts` to project `xkraqrjkimkdawlazjyl` after testing. Preserve the current function's authentication behavior and `verify_jwt = false`; the function verifies the Supabase user token and checks admin access itself.
+2. Confirm the existing Edge Function secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` are configured. Never put the private VAPID key or Supabase secret key in the website or GitHub source.
+3. Copy the updated `apps-script/Code.gs` into the existing Google Apps Script project and deploy a **New version** on the existing Web App deployment. Keep the same spreadsheet and existing columns. GitHub commits do not update Apps Script automatically.
+4. Test with a dedicated test account that has a Web Push subscription. Verify that only that account receives the status notification and that the published action opens the saved publication URL.
+
+## Android push limitation
+
+The Capacitor project currently loads the website remotely, which gives it automatic website updates. A normal Android WebView does not reliably provide the browser Web Push API used by the site. Reliable notifications inside the installed APK need either:
+
+- a Trusted Web Activity (TWA) build backed by Chrome's installed-PWA push support, with Digital Asset Links and a persistent signing key; or
+- native Firebase Cloud Messaging (FCM) integration, including the Firebase Android app configuration and a protected release signing setup.
+
+The APK build workflow currently creates a debug APK shell; it must not be described as having native background push until one of those paths is configured and tested on a physical Android device.
+
+## Scheduled motivational notifications
+
+The current request records live in Google Sheets, not in Supabase. Before scheduling motivational reminders, the system must synchronize each request's current status into a private Supabase state table or query the sheet from a scheduled backend. This is necessary to suppress reminders for readers with active, rejected, or revision-required requests. No production database schema has been changed in this branch.
+
+## Safety and rollout
+
+- No existing request rows, user accounts, subscriptions, or production database tables were changed.
+- Test and review this branch first. Merge/deploy only after the Web Push and Android tests pass.
