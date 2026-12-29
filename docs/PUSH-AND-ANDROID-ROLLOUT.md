@@ -52,3 +52,17 @@ The current request records live in Google Sheets, not in Supabase. Before sched
 
 - No existing request rows, user accounts, subscriptions, or production database tables were changed.
 - Test and review this branch first. Merge/deploy only after the Web Push and Android tests pass.
+
+
+## New-request alert for the platform owner
+
+When a request is appended successfully to the existing Google Sheet, Apps Script calls the `send-community-push` Edge Function using a dedicated server secret. The function ignores any recipient supplied by the caller and sends only to the configured owner account's existing Web Push subscriptions.
+
+Activation:
+1. In Supabase Edge Function secrets, set `DAA_NEW_REQUEST_SECRET` to a long random value and `DAA_ADMIN_USER_ID` to the owner's Supabase Auth user UUID (the same account that enabled notifications on the site).
+2. In the bound Apps Script project, open Project Settings → Script properties and set `DAA_NEW_REQUEST_SECRET` to the exact same random value. Do not put this secret in the source code.
+3. Set `DAA_ADMIN_USER_ID` in Apps Script Script properties to the same owner UUID.
+4. Sign in to the site using that owner account and enable notifications on the device/browser that should receive new-request alerts.
+5. Submit one test request. Confirm the sheet row is created and the owner device receives a notification opening the admin page.
+
+The alert is best-effort: a push delivery failure does not roll back or reject the saved request.
