@@ -23,6 +23,18 @@ This feature is being developed on `feat/reader-push-and-app`. The production `m
 3. Copy the updated `apps-script/Code.gs` into the existing Google Apps Script project and deploy a **New version** on the existing Web App deployment. Keep the same spreadsheet and existing columns. GitHub commits do not update Apps Script automatically.
 4. Test with a dedicated test account that has a Web Push subscription. Verify that only that account receives the status notification and that the published action opens the saved publication URL.
 
+## Scheduled motivational messages
+
+The branch also includes `supabase/functions/send-reader-motivation/index.ts` and `apps-script/Motivation.gs`.
+
+1. Deploy `send-reader-motivation` with `verify_jwt = false`; it authenticates its server-to-server request with the `MOTIVATION_CRON_SECRET` header instead of a user JWT.
+2. Add a strong random value as the Supabase Edge Function secret `MOTIVATION_CRON_SECRET`.
+3. In the existing bound Apps Script project, add the contents of `apps-script/Motivation.gs` as a new script file.
+4. In Apps Script **Project Settings → Script properties**, set `DAA_MOTIVATION_SECRET` to the exact same value.
+5. Set the Apps Script project timezone to `Africa/Cairo`, then run `daaInstallMotivationTrigger` once and approve the trigger permission.
+
+The daily trigger reads the existing request sheet. If a reader has even one request whose current status is not `تم النشر`, that reader is excluded from the motivation run. The Edge Function sends only to opted-in Web Push subscriptions and records successful motivation sends in the existing `platform_member_events` table, applying a 14-day cooldown. No new production table is required.
+
 ## Android push limitation
 
 The Capacitor project currently loads the website remotely, which gives it automatic website updates. A normal Android WebView does not reliably provide the browser Web Push API used by the site. Reliable notifications inside the installed APK need either:
