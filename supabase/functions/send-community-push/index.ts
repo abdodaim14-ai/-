@@ -148,6 +148,59 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceKey);
+
+    // Server-to-server alert for the platform owner when a new Quran request is saved.
+    // This path is protected by a dedicated secret and never accepts a client-selected recipient.
+    if (body?.action === "new_request") {
+      const expectedSecret = Deno.env.get("DAA_NEW_REQUEST_SECRET");
+      const suppliedSecret = req.headers.get("x-new-request-secret") || "";
+      const adminUserId = Deno.env.get("DAA_ADMIN_USER_ID") || "";
+      if (!expectedSecret || !adminUserId || suppliedSecret !== expectedSecret) {
+        return json({ error: "Unauthorized server notification" }, 401);
+      }
+      const readerName = String(body.reader_name || "قارئ جديد").trim().slice(0, 100);
+      const surah = String(body.surah || "غير محددة").trim().slice(0, 100);
+      const requestId = String(body.request_id || "").trim().slice(0, 100);
+      const { data: subscriptions, error: subError } = await admin
+        .from("user_push_subscriptions")
+        .select("id,user_id,endpoint,p256dh,auth_key")
+        .eq("user_id", adminUserId);
+      if (subError) {
+        console.error("Admin subscriptions lookup failed:", subError);
+        return json({ error: "Could not load admin subscriptions" }, 500);
+      }
+      if (!subscriptions?.length) return json({ success: true, sent: 0, failed: 0, reason: "admin_not_subscribed" });
+      const subject = Deno.env.get("VAPID_SUBJECT");
+      if (!subject) throw new Error("Missing VAPID_SUBJECT");
+      const vapidKeys = await loadVapidKeys();
+      const appServer = await webpush.ApplicationServer.new({ contactInformation: subject, vapidKeys });
+      let sent = 0;
+      let failed = 0;
+      for (const sub of subscriptions) {
+        try {
+          const subscriber = appServer.subscribe({
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth_key },
+          });
+          await subscriber.pushTextMessage(JSON.stringify({
+            title: "طلب تلاوة جديد",
+            body: readerName + " أرسل طلبًا جديدًا لسورة " + surah + " (رقم " + requestId + ").",
+            url: "/-/admin.html",
+            tag: "daaem-new-quran-request-" + requestId,
+          }), {});
+          sent++;
+        } catch (error) {
+          failed++;
+          if (error instanceof webpush.PushMessageError && error.isGone()) {
+            await admin.from("user_push_subscriptions").delete().eq("id", sub.id);
+          } else {
+            console.error("Admin new-request push failed:", String(error));
+          }
+        }
+      }
+      return json({ success: true, sent, failed });
+    }
+
     let recipientIds: string[] = [];
     let notificationTitle = "رسالة جديدة";
     let notificationBody = "وصلك رسالة جديدة في مجتمع داعم المواهب";
