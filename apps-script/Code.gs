@@ -264,8 +264,8 @@ function daaSendApplicantPush_(accessToken, userId, status, note, requestId, pub
     title = "مطلوب تعديل في طلب التلاوة";
     body = "طلبك يحتاج إلى تعديل: " + (note || "راجع صفحة التتبع لمعرفة التفاصيل.");
   }
-  if (publicNote) body += "\\n\\nرسالة من فريق داعم المواهب: " + publicNote;
-  const targetUrl = status === "تم النشر" && /^https:\\/\\//i.test(publishedUrl || "")
+  if (publicNote) body += "\n\nرسالة من فريق داعم المواهب: " + publicNote;
+  const targetUrl = status === "تم النشر" && /^https:\/\/\//i.test(publishedUrl || "")
     ? publishedUrl
     : trackingUrl;
   try {
