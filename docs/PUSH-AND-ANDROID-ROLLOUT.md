@@ -44,10 +44,6 @@ The Capacitor project currently loads the website remotely, which gives it autom
 
 The APK build workflow currently creates a debug APK shell; it must not be described as having native background push until one of those paths is configured and tested on a physical Android device.
 
-## Scheduled motivational notifications
-
-The current request records live in Google Sheets, not in Supabase. Before scheduling motivational reminders, the system must synchronize each request's current status into a private Supabase state table or query the sheet from a scheduled backend. This is necessary to suppress reminders for readers with active, rejected, or revision-required requests. No production database schema has been changed in this branch.
-
 ## Safety and rollout
 
 - No existing request rows, user accounts, subscriptions, or production database tables were changed.
